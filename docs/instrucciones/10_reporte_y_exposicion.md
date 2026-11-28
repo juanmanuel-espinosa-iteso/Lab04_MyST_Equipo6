@@ -32,7 +32,9 @@ Generación (como en el Lab 3): Markdown → HTML → PDF con Chrome sin interfa
       perfecto; magnitud estimada con los experimentos de la parte 07.
 - [x] Procedimiento de entrenamiento, búsqueda de hiperparámetros y criterio de selección con referencia a
       `validation_results_fold_{k}.csv`.
-- [ ] Toda cifra sale de `artifacts/` (verificar contra los CSV antes de entregar).
+- [x] Toda cifra sale de `artifacts/` (verificar contra los CSV antes de entregar). Las cifras del reporte se
+  revisaron contra los CSV y JSON en las revisiones de los PR #10, #11 y #12, y el 28-nov una corrida desde clon
+  limpio volvió a producir los mismos artefactos (guía 99).
 
 **Estado (2026-11-27, JME):** `docs/reporte.md` → `docs/reporte.pdf` con `python docs/generar_pdf.py reporte`
 (rama `feat/jme-reporte`). Hechas las secciones de JME: resumen, 1 (datos), 3 (Powell resumido; Apéndice A =
