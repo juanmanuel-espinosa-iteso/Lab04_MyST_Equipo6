@@ -64,7 +64,62 @@ del proyecto; `tests/conftest.py` hace lo mismo para pytest.
 
 ## 3. Parte 01 · Datos y features (`code/data.py`, JME)
 
-> **Pendiente (JME).**
+**Convención de tiempo (la que sostiene todo lo demás).** La barra con marca t cubre [t, t + 1 h). El agente decide
+con la barra t **ya cerrada** y la orden se llena en la **apertura de t + 1**. Por eso toda feature de la fila t usa
+solo barras con marca ≤ t, y el entorno nunca usa el cierre de t como precio de entrada.
+
+**`load_ohlcv(path)`: limpieza.** El CSV trae 75,588 filas en orden descendente. Hay tres problemas reales:
+- **Unix mezclado.** Del 12 de febrero al 11 de marzo de 2025 (672 filas), la columna `Unix` viene en microsegundos
+  y no en milisegundos, y 506 de esas filas repiten una barra que también viene en milisegundos. Se pasa todo a
+  milisegundos (`where(Unix < 10**13, Unix // 1000)`) y se quitan los duplicados, pero **solo si su OHLCV es idéntico**;
+  si no, `ValueError`. Quedan 75,082 barras únicas.
+- **Barras fuera de hora.** 43 barras de febrero de 2018 empiezan a los :28 minutos (mantenimiento de Binance); se
+  redondean hacia abajo a la hora (`floor("h")`).
+- **Horas faltantes.** Faltan 1,114 horas del rango (687 en 2025, con un hueco de hasta 145 h). **No se rellenan**: el
+  agente nunca decide en una barra inventada. La columna `gap_hours` dice cuántas horas faltan antes de cada barra.
+
+`validate_ohlcv` revisa índice ordenado y único, sin NaN, precios positivos y low ≤ open, close ≤ high, y
+`data_report.json` guarda todo lo anterior, incluida la explicación de por qué el enunciado dice 75,558 filas.
+
+**`compute_features(ohlcv)`: 22 features en 6 familias** (`FEATURE_FAMILIES`): rendimientos (1, 4, 24, 168 h),
+volatilidad (realizada de 24 y 168 h, Parkinson, razón), tendencia (distancia a EMA de 24, 168 y 720 h, caída desde el
+máximo de 720 h), volumen (z-score y razón), calendario (hora y día en seno y coseno) y **creencia** (deriva μ̂ con
+vida media de 168 h, su error estándar, el cociente t y la volatilidad EWMA de 24 h, `_belief_features`).
+
+Dos elecciones que no son evidentes al leer el código:
+1. **Dos relojes.** Rendimientos, EMAs, drawdown y calendario se calculan en una **malla horaria de reloj** con el
+   cierre arrastrado hacia adelante (`_hourly_grid`, nunca back-fill), y luego se conservan solo las horas observadas.
+   La volatilidad, Parkinson y el volumen (`_bar_features`) usan las últimas k **barras observadas**: una hora que
+   falta no tiene máximo, mínimo ni volumen, y con ventanas de reloj esas features quedarían en NaN días enteros
+   después del hueco de 145 h.
+2. **Varianza por hora.** La volatilidad usa r²/Δh, el rendimiento al cuadrado entre barras observadas dividido entre
+   las horas que abarca. Con la malla de reloj, cada hora faltante contaba como rendimiento 0 y la volatilidad de 24 h
+   salía ≈ 20 % más baja después de huecos de 24 h o más. Lo mismo en las varianzas EWMA de la creencia, que usan
+   `ewm(times=...)` con vida media en horas de reloj.
+
+Las primeras `WARMUP_HOURS` = 720 h quedan en NaN (la ventana más larga) y `split_fold` las descarta, así que el train
+empieza el 16 de septiembre de 2017.
+
+**`forward_log_return(ohlcv, horizon)`** es el objetivo del análisis de features de la parte 02 y **no es causal** a
+propósito: mide lo que pasa después de la decisión, con la misma convención de entrada y salida que el entorno
+(entrar a la apertura de t + 1; si el horizonte vence dentro de un hueco, salir a la apertura posterior). Nunca entra
+al estado.
+
+**Folds y normalizador.** `FOLDS` en `main.py` es walk-forward de ventana expansiva: el train siempre empieza en 2017
+y crece un año por fold (37,502 a 63,805 barras), validación y prueba son el año siguiente y el siguiente (el fold 4
+prueba enero a abril de 2026). `build_fold_dataset` arma un `FoldData` con:
+- `features`: z-score con media y desviación **del train del fold** (`Normalizer.fit`), congeladas y aplicadas a las
+  tres particiones (`transform`), recortadas a ±5 y en float32;
+- `raw_features`: las mismas features sin normalizar. El entorno las necesita donde importan las unidades: la
+  volatilidad `belief_vol` fija el ancho de las barreras y la bitácora reporta el estado de cada operación en
+  unidades legibles.
+
+`normalizer_fold_{k}.csv` guarda los estadísticos y el % del train que toca el recorte. `test_causality.py` verifica
+que recalcular con los datos hasta i da el mismo vector que con la serie completa y que el normalizador no ve
+validación ni prueba.
+
+**`load_sp500`** lee el snapshot versionado `data/sp500_daily.csv` y solo descarga de Yahoo si falta: el S&P 500 es
+benchmark y nunca entra al estado.
 
 ## 4. Parte 02 · EDA y análisis de features (`code/evaluate.py`, `code/plots.py`, GC)
 
