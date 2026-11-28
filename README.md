@@ -54,9 +54,15 @@ pytest
 
 ## Uso de asistencia de IA
 
-*(Se completa al cerrar el proyecto.)*
-
-- **JME:** Claude Code (Anthropic) como asistente de programación y redacción: estructura del repositorio, guías de
-  trabajo y resumen de las notas de clase.
+- **JME:** Claude Code (Anthropic) como asistente de programación, revisión y redacción en sus partes (01, 03, 06, 07
+  sensibilidad y 08): estructura del repositorio, guías de trabajo y resumen de las notas de clase; implementación de
+  `code/data.py`, `code/env.py` y la evaluación y sensibilidad de `code/evaluate.py` con sus pruebas; revisión de los PR
+  de GC; borradores de sus secciones del reporte, del walkthrough y de la gestión del proyecto. Las decisiones de
+  diseño (convención de tiempo, épocas semi-Markov, barreras, escenarios de sensibilidad) se discutieron y fijaron
+  antes de programar, y quedaron en `docs/decisiones.md`.
 - **GC:**
-- **Cómo se verificó:**
+- **Cómo se verificó:** cada fórmula de contabilidad y métricas tiene una prueba contra un cálculo a mano
+  (`tests/test_reference_trade.py`, `test_accounting.py`, `test_metrics.py`); la causalidad se prueba recalculando
+  con datos truncados; cada cifra del reporte se comparó contra los CSV de `artifacts/` antes de publicarla; cada PR
+  pasó por la revisión del otro integrante, que corrió `pytest` y verificó las cifras; y el pipeline se corrió desde un
+  clon limpio con un entorno nuevo.
