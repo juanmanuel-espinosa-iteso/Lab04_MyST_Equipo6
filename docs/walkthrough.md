@@ -227,7 +227,44 @@ agente al decidir. `test_accounting.py` verifica la identidad contable: capital 
 
 ## 9. Parte 07 · Sensibilidad (`code/evaluate.py`, JME) y ablación, PPO y simulación (`code/train.py`, GC)
 
-> **Pendiente (JME y GC).**
+### 9.1 Sensibilidad a los supuestos del simulador (JME)
+
+**Un supuesto a la vez.** `sensitivity_scenarios` define cada escenario como un diccionario de parámetros del entorno
+que cambia **un solo** supuesto respecto a la base (stop primero, sin retraso, 0.125 % por lado):
+
+| Escenario | Parámetro | Qué pregunta responde |
+|---|---|---|
+| `tp_first` | `intrabar="tp_first"` | ¿cuánto depende el resultado de resolver stop primero? (§3.3) |
+| `retraso_1_barra` | `obs_lag=1` | ¿y si los datos llegan una hora tarde? (§3.10) |
+| `latencia_2s` | `cost` + σ̂·√(2/3600) | ¿y si cada orden se llena 2 s tarde? (§3.10) |
+| `costo_+5pb`, `+10pb`, `+25pb` | `cost` + X pb | slippage o impacto al operar tamaño (pregunta 6) |
+
+**Latencia como costo (`latency_cost`).** No hay datos por debajo de la hora, así que 2 s de retraso se modelan como el
+movimiento típico del precio en ese lapso, σ̂·√(2/3600), con σ̂ la mediana de `belief_vol` en el train del fold: 1.35 a
+1.56 pb extra por lado según el fold. Es una cota del orden de magnitud, no un modelo de microestructura, y así lo dice
+el docstring.
+
+**`run_sensitivity`: misma política, otro simulador.** Corre la política congelada en la prueba de un fold bajo cada
+escenario. Dos detalles:
+- Recibe `make_policy`, una función que devuelve una política **nueva** por escenario. El agente no tiene estado, pero
+  el aleatorio sí (su generador): si se reusara, cada escenario vería otra secuencia de acciones al azar y la diferencia
+  no vendría del supuesto.
+- **`same_trades_share`**: la proporción de operaciones de la base que el escenario repite con la misma hora de decisión
+  y el mismo lado. Con 1, el cambio de resultado es efecto directo del supuesto (por ejemplo, el costo extra de cada
+  operación). Por debajo de 1, el agente tomó otras decisiones, porque las variables de la cuenta cambian con el capital.
+  Sin esta columna, un +26.6 pp por 1.5 pb de latencia (fold 2) parecería absurdo; con ella se ve que solo el 78 % de
+  las operaciones se repite y el resto es otra trayectoria.
+
+`run_sensitivity_stage` corre el agente y, como referencia, siempre largo y aleatorio (operan mucho más, así que el
+efecto de cada supuesto se nota más), y `sensitivity.csv` guarda cada fold con media y desviación de cada Δ.
+`test_sensitivity.py` revisa que cada escenario cambie un solo supuesto, la latencia a mano, que `tp_first` solo
+mueva la operación ambigua, que el costo extra cobre en ambos lados sin cambiar la trayectoria y `same_trades_share`
+a mano.
+
+### 9.2 Ablación, segundo algoritmo y simulación visual (GC)
+
+> **Pendiente (GC).** `ablate`, `MaskAccount`, `ablation_jobs` y el corte en el punto elegido (`_Checkpoints`);
+> `PPO_GRID`, `make_ppo` y `chosen_summary`; `plots.busiest_window` y `write_agent_simulation_gif`.
 
 ## 10. Parte 08 · De la formulación de Powell al código
 
