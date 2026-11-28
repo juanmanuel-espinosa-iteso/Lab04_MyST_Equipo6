@@ -189,7 +189,41 @@ información tardía, `test_obs_lag_also_delays_barrier_volatility`); `cost` e `
 
 ## 8. Parte 06 · Evaluación en prueba y análisis de operaciones (`code/evaluate.py`, JME)
 
-> **Pendiente (JME).**
+**Una sola corrida por fold.** `evaluate_test_fold` construye el entorno de prueba en `mode="eval"` con una
+contribución nula (en la prueba solo importa la contabilidad) y corre cada política una vez con `run_policy`: el
+agente congelado de la parte 05, las tres líneas base (`baseline_policies`: aleatorio con su propio generador, siempre
+largo y siempre plano) y los dos benchmarks. Nada de lo que pasa aquí vuelve a la selección.
+
+**Benchmarks con los mismos costos (`buy_and_hold`).** BTC se compra a la **apertura** de la primera barra de prueba (la
+misma convención de llenado que el agente) y el S&P 500 al primer cierre diario; ambos pagan 0.125 % al entrar y al
+salir y se valúan a mercado en cada cierre. `test_buy_and_hold_pays_costs_on_both_sides` lo calcula a mano.
+
+**Un calendario para todos (`daily_equity`).** BTC opera 24/7 y el S&P 500 no. Todas las curvas se pasan a capital al
+cierre de cada día calendario, con el último valor conocido en días sin datos (el S&P 500 repite el viernes). La curva
+empieza en el **día 0** (el día anterior a la prueba) con el capital inicial, para que el rendimiento del primer día
+entre a las métricas; ese fue un hallazgo de la revisión de GC en el PR #5 (`test_first_test_day_counts`).
+
+**Métricas (`performance_metrics`).** Las 11 de §3.7 sobre el capital diario, con 365 días al año y tasa libre de riesgo
+0: rendimiento total y anualizado, volatilidad, Sharpe, Sortino (semidesviación respecto a 0), MDD, Calmar, hit rate,
+duración media y rotación (nocional de entrada más salida entre el capital medio, por año). `add_alpha` resta el
+rendimiento anualizado de cada benchmark en el mismo fold y `aggregate_folds` agrega media y desviación entre folds:
+eso es `metrics_summary.csv`. `test_metrics_by_hand` verifica cada fórmula con un capital de 4 días.
+
+**Bitácora.** `run_evaluation_stage` une la bitácora del entorno con las features **sin normalizar** de la hora de
+decisión (`state_*`), para que cada operación de `trade_log_fold_{k}.csv` diga en unidades legibles qué vio el
+agente al decidir. `test_accounting.py` verifica la identidad contable: capital final = inicial + Σ P&L neto.
+
+**Análisis de operaciones (§3.9, `trade_analysis`).**
+- `worst_trades`: las 3 operaciones con mayor pérdida **relativa al capital** (neto / capital antes), no absoluta, para
+  comparar entre folds con capitales distintos.
+- `max_drawdown_window`: máximo previo, fondo y recuperación sobre la curva **horaria** valuada a mercado; el reporte
+  da también el MDD diario, que es el de `metrics_summary`. `plots.plot_drawdown_period` dibuja ese periodo con 3 días
+  de margen a cada lado y marca las operaciones.
+- `return_correlation`: correlación y beta de los rendimientos diarios del agente contra los de BTC, para responder si
+  el agente es un largo filtrado o apalancado de BTC.
+
+`trade_analysis.json` se escribe con `write_json`, que convierte NaN e infinitos a `null` para que sea JSON válido
+(otra observación de GC en el PR #5).
 
 ## 9. Parte 07 · Sensibilidad (`code/evaluate.py`, JME) y ablación, PPO y simulación (`code/train.py`, GC)
 
