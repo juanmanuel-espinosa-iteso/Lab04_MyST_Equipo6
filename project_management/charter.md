@@ -28,10 +28,10 @@ experimentos de sensibilidad; dashboard; implementación propia de los algoritmo
 | Entorno con `check_env` y operación de referencia (03) | 2026-11-24 | JME | hecho |
 | Contribución (04) | 2026-11-24 | GC | hecho (2026-11-27) |
 | Líneas base y un fold de punta a punta (05) | 2026-11-25 | GC | hecho (2026-11-27) |
-| 4 folds × semillas, búsqueda de HP y evaluación en prueba (05, 06) | 2026-11-26 | GC / JME | en revisión (2026-11-27) |
-| Sensibilidad, ablación, segundo algoritmo; `main.py` completo (07) | 2026-11-27 | JME / GC | en revisión (2026-11-27; `main.py` completo ≈ 86 min) |
-| Reporte, walkthrough y presentación (08, 10) | 2026-11-28 | ambos | pendiente |
-| Revisión desde clon limpio (99) y último commit | 2026-11-29 | ambos | pendiente |
+| 4 folds × semillas, búsqueda de HP y evaluación en prueba (05, 06) | 2026-11-26 | GC / JME | hecho (2026-11-27, PR #5, #7 y #9) |
+| Sensibilidad, ablación, segundo algoritmo; `main.py` completo (07) | 2026-11-27 | JME / GC | hecho (2026-11-27, PR #8 y #10; `main.py` completo ≈ 86 min) |
+| Reporte, walkthrough y presentación (08, 10) | 2026-11-28 | ambos | reporte en revisión (PR #12); walkthrough de JME hecho; presentación en curso |
+| Revisión desde clon limpio (99) y último commit | 2026-11-29 | ambos | corrida limpia en curso (2026-11-28) |
 
 ## Registro de riesgos
 
