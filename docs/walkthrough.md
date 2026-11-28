@@ -268,7 +268,31 @@ a mano.
 
 ## 10. Parte 08 · De la formulación de Powell al código
 
-> **Pendiente (JME).**
+La formulación completa está en `docs/powell.md` (Apéndice A del reporte). Esta tabla dice dónde vive cada elemento:
+
+| Elemento de Powell | En el código |
+|---|---|
+| Época de decisión t_n (cierre de barra, agente plano) | `TradingEnv.step`: cada llamada va de una época a la siguiente |
+| R: recursos (capital, posición, plano) | `self.equity`, `self.peak`; la posición no está en el estado porque solo se decide plano |
+| I: información observada | 18 features de mercado de `data.FEATURES` (familias rendimientos a calendario), normalizadas por fold |
+| B: creencia (deriva, su error, cociente t, volatilidad) | familia `belief` de `data._belief_features`; `belief_vol` además fija las barreras |
+| Cuenta en el estado (drawdown, último rendimiento, horas plano) | `TradingEnv._obs` (3 variables al final del vector) |
+| Decisión x ∈ {esperar, largo, corto} | `spaces.Discrete(3)`; `WAIT, LONG, SHORT` |
+| Información exógena W (trayectoria OHLC hasta la salida) | `self.open/high/low/close` que recorre `resolve_exit` |
+| Transición S^M (gestor de posiciones) | `_wait` / `_trade` → `barrier_levels` + `resolve_exit` → `_obs` |
+| Duración τ (semi-Markov) | `info["duration"]` en `step`; `SemiMarkovReplayBuffer.add` la guarda |
+| Contribución C | `reward.REWARDS["net_log_return"]` sobre `TradeOutcome` (GC) |
+| Descuento γ^τ y objetivo | `SemiMarkovReplayBuffer._get_samples` devuelve `discounts = γ^τ`; Σ C = ln(capital final) |
+| Política X^π (VFA + PFA) | VFA: red Q de DQN, `train.as_policy` (argmax); PFA: `barrier_levels` con (H, k) fijos |
+| Ruina como estado terminal | `terminated` en `step` (solo en `mode="train"`); el fin de ventana es `truncated` |
+
+**Ejemplo numérico.** El §7 de `powell.md` sigue una transición completa (entrada en 100, stop en 98, take-profit en
+102, salida por take-profit con capital final 1.017475). Es exactamente `test_take_profit_numbers_by_hand` en
+`tests/test_reference_trade.py`: la formulación y el código se verifican con el mismo caso.
+
+**Por qué el buffer no toca el `train` de SB3.** SB3 2.9 ya multiplica el bootstrap por `replay_data.discounts` en
+`DQN.train`. Bastó con que `_get_samples` devolviera γ^τ por muestra en ese campo; el objetivo queda
+C + (1 − terminado)·γ^τ·max Q̄(S′, ·) sin reescribir el algoritmo.
 
 ## 11. Pruebas (`tests/`)
 
