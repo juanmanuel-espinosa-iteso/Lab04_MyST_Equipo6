@@ -296,4 +296,24 @@ C + (1 − terminado)·γ^τ·max Q̄(S′, ·) sin reescribir el algoritmo.
 
 ## 11. Pruebas (`tests/`)
 
-> **Pendiente (JME y GC).**
+`pytest -q` corre 117 pruebas en ≈ 30 s. Las de los folds reales leen `data/Binance_BTCUSDT_1h.csv`; las de contabilidad
+usan trayectorias sintéticas calculadas a mano, para que un error del entorno no se esconda detrás de un error de los
+datos.
+
+**Las 4 obligatorias de §3.11 (JME).**
+
+| Prueba | Archivo | Qué verifica |
+|---|---|---|
+| 1. `check_env` | `test_env_check.py` (3) | sin advertencias en entrenamiento y evaluación; la observación = features + cuenta |
+| 2. Causalidad | `test_causality.py` (14) | recalcular con datos hasta i da el mismo vector; el hueco de febrero de 2018; el normalizador solo ve el train; el objetivo de la parte 02 sale igual que el entorno |
+| 3. Operación de referencia | `test_reference_trade.py` (18) | largo y corto por stop, take-profit, horizonte, gap y fin de datos, a mano; entrada a la apertura siguiente; ambigüedad intrabarra; τ semi-Markov; bitácora que sobrevive al reset de SB3 |
+| 4. Identidad contable | `test_accounting.py` (3) | capital final = inicial + Σ P&L neto con varias políticas; siempre plano no cambia el capital |
+
+**Las de cada parte.**
+- `test_metrics.py` (8, JME): fórmulas de §3.7 a mano, comprar y mantener con costos en ambos lados, calendario
+  diario con día 0, alfa y agregados, ventana del drawdown y JSON sin NaN.
+- `test_sensitivity.py` (5, JME): ver la sección 9.1.
+- `test_eda.py` (14), `test_reward.py` (13) y `test_train.py` (39) son de GC.
+
+> **Pendiente (GC).** Qué cubren `test_eda.py`, `test_reward.py` y `test_train.py` (en particular el buffer
+> semi-Markov, `as_policy` contra `model.predict` y el reuso de modelos).
