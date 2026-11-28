@@ -14,7 +14,7 @@
 | 06 Evaluación | 26-nov | maquinaria 25-nov; con el agente 27-nov (PR #5) | dependía del modelo de la 05 |
 | 07 Sensibilidad, ablación y PPO | 27-nov | 27-nov (PR #8, #10) | a tiempo, pero el mismo día que la 05 y la 06 |
 | Reporte, walkthrough, presentación | 28-nov | reporte 27–28-nov (PR #11, #12); walkthrough y presentación 28-nov | el colchón del 28 se consumió en la integración |
-| Clon limpio y último commit | 29-nov | corrida limpia el 28-nov | se adelantó un día para tener margen si fallaba |
+| Clon limpio y último commit | 29-nov | corrida limpia el 28-nov (155 min, sin errores) | se adelantó un día para tener margen si fallaba |
 
 **Lectura.** Las partes sin dependencias (01, 03 y la maquinaria de la 06) salieron entre el 24 y el 26. Todo lo que
 dependía del agente entrenado se juntó el 27: ese día se fusionaron 9 PR (#3 a #11). La ruta
@@ -33,7 +33,8 @@ crítica fue 02 → 04 → 05 → 06 con agente → 07 → reporte.
   y un +26.6 pp por 1.5 pb de latencia (fold 2) no se podía interpretar. Se agregó `same_trades_share` para separar el
   efecto directo de las decisiones nuevas.
 - **Tiempo de cómputo.** El pipeline pasó de ≈ 43 a ≈ 86 min con la ablación y PPO. El reuso de modelos con firma
-  (`LAB04_REUSE_MODELS=1`, ≈ 3.5 min) permitió iterar el reporte sin reentrenar.
+  (`LAB04_REUSE_MODELS=1`, ≈ 3.5 min) permitió iterar el reporte sin reentrenar. En una Mac de 8 núcleos la corrida completa
+  tarda ≈ 155 min: el tiempo escala con los núcleos, así que para la entrega se anotaron los dos tiempos en el README.
 
 *(GC: cuellos de botella técnicos de EDA, contribución, entrenamiento, ablación y PPO.)*
 
@@ -58,7 +59,7 @@ crítica fue 02 → 04 → 05 → 06 con agente → 07 → reporte.
 | 4 | El agente no supera a plano | **sí** | pierde en los 4 folds; se reporta con honestidad y se explica qué mide (pregunta 5) |
 | 5 | Sobreajuste a validación | **sí** | mejor de 96 candidatos (+0.225 en validación del fold 1) contra −14 % en prueba; se declaró la maldición del ganador |
 | 6 | Commits desbalanceados | **sí**, temporalmente | ver §2 |
-| 7 | Versiones en otra máquina | se probó | clon limpio con entorno nuevo de Python 3.12: 117 pruebas en verde |
+| 7 | Versiones en otra máquina | se probó | clon limpio con entorno nuevo de Python 3.12 en otra Mac: 117 pruebas en verde y `main.py` sin errores en 155 min, con artefactos idénticos salvo los tiempos |
 
 ## 4. Qué cambiaría para producción
 
