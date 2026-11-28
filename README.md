@@ -36,8 +36,9 @@ python main.py
 ```
 
 Corre el pipeline completo y escribe todos los artefactos en `artifacts/`. **Tiempo:** ≈ 86 min en una Mac de 11 núcleos (5 de rendimiento y 6 de eficiencia): ≈ 41 min de DQN (192 corridas),
-≈ 13 de ablación (96) y ≈ 33 de PPO (96), en 10 procesos (`LAB04_PROCESSES` cambia el número). Para volver a correr sin
-reentrenar, `LAB04_REUSE_MODELS=1 python main.py` (≈ 3.5 min) reusa los modelos de `artifacts/models/` solo si cada
+≈ 13 de ablación (96) y ≈ 33 de PPO (96), en 10 procesos (`LAB04_PROCESSES` cambia el número). En una Mac M2 de 8
+núcleos (7 procesos) tarda ≈ 155 min desde un clon limpio (≈ 69 de DQN; el resto, sobre todo ablación y PPO), y los
+artefactos salen idénticos a los versionados salvo los tiempos de cómputo. Para volver a correr sin reentrenar, `LAB04_REUSE_MODELS=1 python main.py` (≈ 3.5 min) reusa los modelos de `artifacts/models/` solo si cada
 búsqueda se hizo con los mismos parámetros (entorno, features, datos, rejilla y semillas); un clon limpio siempre entrena. Los datos de BTCUSDT están versionados en
 `data/Binance_BTCUSDT_1h.csv`; el S&P 500 (solo benchmark) se toma de `data/sp500_daily.csv`.
 
