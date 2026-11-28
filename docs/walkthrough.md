@@ -127,7 +127,56 @@ benchmark y nunca entra al estado.
 
 ## 5. Parte 03 · Entorno semi-Markov y gestor de posiciones (`code/env.py`, JME)
 
-> **Pendiente (JME).**
+**Una época de decisión = el cierre de una barra en la que el agente está plano.** `TradingEnv` tiene 3 acciones
+(`WAIT, LONG, SHORT` = 0, 1, 2) y **no tiene acción de cerrar**: una vez abierta la posición, el gestor de posiciones la
+cierra solo. Un `step` va de una época de decisión a la siguiente:
+- **Esperar** (`_wait`): avanza una barra; τ = horas hasta la siguiente barra observada (más de 1 si hay hueco).
+- **Abrir** (`_trade`): entra a la apertura de t + 1, fija las barreras con `barrier_levels` y deja que
+  `resolve_exit` recorra la trayectoria; el siguiente estado es el cierre de la barra de salida.
+
+`info["duration"]` devuelve τ en **horas de reloj** entre las dos épocas. Es lo que el buffer semi-Markov de la parte
+05 usa para descontar con γ^τ: una operación de 24 h se descuenta como 24 horas, no como un paso.
+
+**Barreras (`barrier_levels`).** Stop y take-profit a k·σ̂·√H del precio de entrada, con H = 24 h, k = 1 y σ̂ la
+volatilidad horaria estimada al decidir (`belief_vol` **sin normalizar**, de `raw_features`). Las barreras se adaptan
+al régimen: más anchas cuando el mercado está agitado.
+
+**`resolve_exit`: el gestor, barra por barra.** En cada barra j que empieza antes de entrada + H:
+1. si j > entrada y la **apertura** ya cruzó un nivel (gap, incluidas horas faltantes), se llena a la apertura, no
+   al nivel (`_gap_exit`, `at_open=True`);
+2. si el mínimo o el máximo toca un solo nivel, se llena al nivel;
+3. si toca **los dos**, decide `intrabar`: `"stop_first"` por defecto (conservador) y la operación se marca
+   `intrabar_ambiguous` para medirlo en la parte 07.
+
+Si nada se toca, sale por horizonte al cierre de la última barra dentro de las H horas, o por `fin_datos` si la
+partición se acaba. El caso no evidente: si el horizonte **vence dentro de un hueco** de datos, sale a la apertura de
+la primera barra posterior y no al cierre previo al hueco, porque en ese cierre todavía no se sabe que van a faltar
+barras; salir ahí sería usar información futura.
+
+**Contabilidad (en `_trade`).** Todo el capital, sin apalancamiento: cantidad = capital / precio de entrada; bruto =
+lado × cantidad × (salida − entrada); costos = 0.125 % × cantidad × (entrada + salida), es decir, sobre el nocional de
+entrada **y** el de salida. El capital nuevo es capital + neto, y `TradeOutcome` lleva a la contribución el rendimiento
+bruto, el de costos, el neto y el log neto, todos sobre el capital antes de la decisión.
+
+**Observación (`_obs`).** Las 22 features normalizadas de la barra t − `obs_lag` más 3 variables de la **cuenta**:
+caída del capital desde su máximo, último rendimiento neto (×10, recortado) y horas plano (hasta 168, escaladas a
+[0, 1]). Van al final del vector, por eso la ablación de la parte 07 puede enmascararlas con `MaskAccount`. Hacen al
+agente dependiente de la trayectoria: dos simulaciones con el mismo mercado pero distinto capital pueden decidir
+distinto (es lo que mide `same_trades_share` en la parte 07).
+
+**Entrenamiento contra evaluación (`mode`).**
+- `"train"`: episodios de 720 barras con inicio aleatorio (`self.np_random`, sembrado por SB3). `terminated` **solo**
+  si el capital cae por debajo del 50 % del inicial del episodio (ruina); el fin de la ventana es `truncated`, así que
+  el buffer sigue haciendo bootstrap porque el mercado continúa.
+- `"eval"`: un solo episodio que recorre la partición completa en orden, sin corte por ruina, con bitácora y curva de
+  capital valuada a mercado en cada cierre (`_mark_path`), que es la que usan el drawdown y la volatilidad.
+
+**Un detalle de SB3.** Al terminar un episodio, el `VecEnv` de SB3 llama `reset()` automáticamente y borraría la
+bitácora. Por eso `step` copia la bitácora y la curva del episodio terminado a `finished_trades` y `finished_curve`, y
+`trade_log()` y `equity_series()` devuelven esas (`test_trade_log_survives_vecenv_auto_reset`).
+
+**Parámetros de la parte 07.** `obs_lag` retrasa la observación **y** la volatilidad de las barreras (la misma
+información tardía, `test_obs_lag_also_delays_barrier_volatility`); `cost` e `intrabar` se pasan por `make_env(**params)`.
 
 ## 6. Parte 04 · Contribución (`code/reward.py`, GC)
 
