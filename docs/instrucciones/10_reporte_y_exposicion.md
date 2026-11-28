@@ -16,7 +16,8 @@ Generación (como en el Lab 3): Markdown → HTML → PDF con Chrome sin interfa
 ## Checklist del reporte
 
 - [x] Formulación de Powell completa (parte 08).
-- [ ] Tabla de decisiones de diseño: elección, alternativa rechazada y evidencia (datos o experimento).
+- [x] Tabla de decisiones de diseño: elección, alternativa rechazada y evidencia (Apéndice A, §A.8 = `powell.md` §8,
+      con la bitácora completa en `docs/decisiones.md`).
 - [x] **Pregunta 1:** ≥ 4 regímenes del entrenamiento con volatilidad, tendencia y drawdown.
 - [x] **Pregunta 2:** por qué ese estado de información, con autocorrelación y estacionariedad de los folds de
       entrenamiento, y la alternativa rechazada.
@@ -38,6 +39,11 @@ Generación (como en el Lab 3): Markdown → HTML → PDF con Chrome sin interfa
 `powell.md`), 6 (P4 y P5), 7 (§3.9), 8 (P6), 10 (§3.10) y 11 (advertencia y limitaciones). Secciones de GC hechas
 (2026-11-27, rama `feat/gc-reporte`): 2 (P1 y P2), 4 (P3), 5 (entrenamiento) y 9 (P7, con la simulación visual); la
 sección 9 lee `ablation.csv` y `algorithm_comparison.csv`, que llegan con el #10.
+
+**Walkthrough (2026-11-28, JME):** `docs/walkthrough.md` → `docs/walkthrough.pdf` con
+`python docs/generar_pdf.py walkthrough` (rama `feat/jme-walkthrough`): estructura, flujo de `main.py`, partes 01, 03,
+06, 07 (sensibilidad) y 08, y las 4 pruebas obligatorias. Faltan las secciones de GC: 02, 04, 05, 07 (ablación, PPO y
+simulación) y sus pruebas.
 
 ## Checklist de la presentación
 
