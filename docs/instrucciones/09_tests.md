@@ -16,9 +16,10 @@ sintéticos o un tramo corto del CSV), sin entrenar modelos.
 - [x] **3. `test_reference_trade.py`** (JME): trayectoria corta calculada a mano con razón de salida, duración y P&L
       conocidos, reproducida exactamente; un caso por razón de salida y el empate intrabarra.
 - [x] **4. `test_accounting.py`** (JME): capital final = capital inicial + Σ P&L neto de la bitácora.
-- [ ] `test_reward.py` (GC): contribución de una operación conocida = cálculo a mano.
-- [ ] Pruebas extra útiles (GC): folds sin traslape y en orden; normalizador ajustado solo con train; métricas contra valores a mano.
-- [ ] `pytest` en verde desde un clon limpio.
+- [x] `test_reward.py` (GC): contribución de una operación conocida = cálculo a mano (13 pruebas, PR #4).
+- [x] Pruebas extra útiles: particiones en orden y normalizador solo con train (`test_normalizer_is_fit_only_on_train`),
+      métricas a mano (`test_metrics.py`), regímenes sin traslape (`test_eda.py`) y buffer semi-Markov (`test_train.py`).
+- [x] `pytest` en verde desde un clon limpio: 117 pruebas en 58 s con un entorno nuevo de Python 3.12 (2026-11-28, `main` en `7ddbfec`).
 
 ## Criterio de terminado
 
