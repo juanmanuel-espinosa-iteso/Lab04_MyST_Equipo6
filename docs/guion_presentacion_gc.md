@@ -27,8 +27,10 @@ diapositiva 1 (cómo decide el agente) se fundió con la simulación visual en l
 GC ≈ 5.7 min, JME ≈ 3.9 min y el cierre 25 s: 10 min justos, sin margen para las transiciones. Si el ensayo se
 pasa, se recortan la 2 y la 12 (≈ 30 s).
 
-**GIF en vivo (diapositiva 4):** abrir `artifacts/agent_simulation.gif` en el navegador antes de empezar y cambiar de
-ventana en esa diapositiva. Dura ≈ 21 s (169 cuadros a 8 por segundo). El PDF lleva un cuadro fijo por si falla.
+**GIF en vivo (diapositiva 4):** exponer desde `docs/presentacion.html` abierto en el navegador (← → o espacio para
+cambiar, F para pantalla completa). En la diapositiva 4 el GIF se anima solo: empieza al entrar y se reinicia con un
+clic. Dura ≈ 21 s (169 cuadros a 8 por segundo). El PDF lleva un cuadro fijo; si el navegador falla, se expone el PDF
+y se abre `artifacts/agent_simulation.gif` aparte.
 
 ---
 
