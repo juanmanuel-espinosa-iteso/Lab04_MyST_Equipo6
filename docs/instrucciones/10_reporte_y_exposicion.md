@@ -51,7 +51,12 @@ simulación) y sus pruebas.
 
 - [ ] ≤ 14 diapositivas + portada + cierre; reparto de tiempo entre ambos y ensayo cronometrado (10 min).
 - [ ] Cada gráfica sustenta un punto concreto; títulos, ejes y leyendas legibles desde el fondo del salón; sin capturas de código.
-- [ ] La simulación visual (`artifacts/agent_simulation.gif`, petición del profesor) se muestra en la presentación para
+- [x] La simulación visual (`artifacts/agent_simulation.gif`, petición del profesor) se muestra en la presentación para
       explicar cómo decide y cierra posiciones el agente.
-- [ ] Cierre con conclusiones definidas: ¿ventaja o artefacto de los supuestos?
+- [x] Cierre con conclusiones definidas: ¿ventaja o artefacto de los supuestos?
 - [ ] Ambos pueden explicar cualquier parte y señalar dónde ocurre en el código (preguntas probables de cada guía).
+
+**Presentación (2026-11-29, GC):** `docs/presentacion.html` → `docs/presentacion.pdf` con
+`python docs/presentacion_figuras.py && python docs/generar_pdf.py presentacion`: 13 diapositivas más portada y cierre
+(GC 1–6, 11 y 12; JME 7–10 y 13), con un cuadro del GIF en la 4 y el GIF en vivo. Guion, reparto y tiempos en
+`docs/guion_presentacion_gc.md`. Falta el ensayo cronometrado.
