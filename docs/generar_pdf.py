@@ -1,7 +1,11 @@
 """Convierte un documento de `docs/` de Markdown a PDF con Chrome sin interfaz (como en el Lab03).
 
-Uso, desde la raíz del repo:  python docs/generar_pdf.py reporte   →  docs/reporte.pdf
-                              python docs/generar_pdf.py walkthrough → docs/walkthrough.pdf
+Uso, desde la raíz del repo:  python docs/generar_pdf.py reporte      →  docs/reporte.pdf
+                              python docs/generar_pdf.py walkthrough  →  docs/walkthrough.pdf
+                              python docs/generar_pdf.py presentacion →  docs/presentacion.pdf
+
+Si existe `docs/{name}.html` (la presentación, que necesita página 16:9 y su propia maquetación), Chrome lo imprime tal
+cual; si no, se convierte `docs/{name}.md`.
 
 No hay pandoc ni LaTeX en la Mac: el Markdown se convierte a HTML en el navegador con `marked` (versión fija, desde
 jsDelivr) y Chrome lo imprime a PDF. En `reporte.md`, el comentario `<!-- generar_pdf.py inserta aquí docs/powell.md -->`
@@ -51,8 +55,20 @@ def appendix_from_powell():
     return re.sub(r"^## (\d+)\. ", r"### A.\1 ", text, flags=re.M)
 
 
+def print_pdf(page, out):
+    """Imprime a PDF la página HTML `page` con Chrome sin interfaz."""
+    subprocess.run([CHROME, "--headless=new", "--disable-gpu", "--no-pdf-header-footer",
+                    "--allow-file-access-from-files", "--virtual-time-budget=20000",
+                    f"--print-to-pdf={out}", page.as_uri()], check=True, capture_output=True)
+    print(f"{out.relative_to(DOCS.parent)} escrito")
+
+
 def build(name):
-    """Escribe `docs/{name}.pdf` a partir de `docs/{name}.md`."""
+    """Escribe `docs/{name}.pdf` a partir de `docs/{name}.html` si existe, o de `docs/{name}.md`."""
+    out = DOCS / f"{name}.pdf"
+    if (DOCS / f"{name}.html").exists():
+        print_pdf(DOCS / f"{name}.html", out)
+        return
     markdown = (DOCS / f"{name}.md").read_text(encoding="utf-8")
     if POWELL_MARK in markdown:
         markdown = markdown.replace(POWELL_MARK, appendix_from_powell())
@@ -64,11 +80,7 @@ def build(name):
     with tempfile.TemporaryDirectory() as tmp:
         page = Path(tmp) / f"{name}.html"
         page.write_text(html, encoding="utf-8")
-        out = DOCS / f"{name}.pdf"
-        subprocess.run([CHROME, "--headless=new", "--disable-gpu", "--no-pdf-header-footer",
-                        "--allow-file-access-from-files", "--virtual-time-budget=20000",
-                        f"--print-to-pdf={out}", page.as_uri()], check=True, capture_output=True)
-    print(f"{out.relative_to(DOCS.parent)} escrito")
+        print_pdf(page, out)
 
 
 if __name__ == "__main__":
