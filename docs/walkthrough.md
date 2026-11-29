@@ -123,7 +123,63 @@ benchmark y nunca entra al estado.
 
 ## 4. Parte 02 · EDA y análisis de features (`code/evaluate.py`, `code/plots.py`, GC)
 
-> **Pendiente (GC).** `train_frames`, `regime_table`, `feature_analysis`, `offset_robustness` y `write_eda_pdf`.
+**Solo el train.** Todas las funciones reciben datos ya recortados con `train_slice` o `train_frames`: el OHLCV del
+train del fold y sus features sin las filas de calentamiento. El objetivo a 24 h también se calcula **sobre ese
+recorte**, así que las últimas 24 h del train quedan en NaN en lugar de usar precios de validación
+(`test_target_never_uses_prices_after_train`). `run_eda_stage` analiza los 4 folds, pero el estado se justifica con el
+fold 1: el train de los demás ya contiene la validación y la prueba del fold 1, y solo sirven para revisar la
+estabilidad.
+
+**Rendimientos (`hourly_returns`).** Es el log del cierre entre barras contiguas, y se descartan los que cruzan un
+hueco (`gap_hours > 0`), porque esos no duran una hora y meterían colas falsas en la curtosis.
+
+**Regímenes (`turning_points`, `regime_table`).** Se recorre el cierre diario guardando el máximo y el mínimo vigentes.
+Un máximo se confirma cuando el precio cae 45 % desde él (`REGIME_THRESHOLD`), y un mínimo cuando sube
+1/(1 − 0.45) − 1 = 82 %. Es el mismo tamaño en logaritmos, así que el umbral es simétrico. `regime_table` calcula para
+cada tramo entre giros su rendimiento, la tendencia y la volatilidad anualizadas y el drawdown máximo. El primer y el
+último tramo se marcan `incompleto`, porque les falta un giro confirmado. Los giros se conocen **después** de ocurrir:
+describen el train y nunca entran al estado.
+
+**Distribución, autocorrelación y estacionariedad.**
+- `distribution_stats` calcula los momentos y la prueba de Jarque-Bera.
+- `ljung_box_table` aplica Ljung-Box a 24 y 168 rezagos sobre los rendimientos, sus absolutos y sus cuadrados. Con
+  ≈ 37 mil horas la prueba rechaza casi cualquier correlación, así que la tabla también guarda `acf_1`, porque el
+  tamaño dice más que el valor p.
+- `stationarity_table` corre ADF con 24 rezagos fijos (`autolag=None`, más rápido y reproducible) y KPSS. Su
+  `verdict` combina las dos: estacionaria, no estacionaria, mixta o no concluyente. El valor p de KPSS está acotado a
+  [0.01, 0.10] por sus tablas, y la advertencia que lo avisa se silencia a propósito.
+
+**Muestra sin traslape (`feature_target_sample`).** Las features en t se comparan con el rendimiento de una posición
+que entra a la apertura de t + 1 y dura 24 h (`data.forward_log_return`, la misma convención que el entorno). La
+muestra es una **malla de horas de reloj**: se toman las horas con (horas desde el inicio del train) mod 25 =
+`offset`. Se eligió 25 por dos razones: dos objetivos de 24 h ya no se traslapan, y como 25 no comparte factores con
+24, la muestra pasa por todas las horas del día (tomar una hora cada 24 h dejaría fija la hora y anularía las variables
+de calendario). La malla se fija en el reloj y no se cuentan filas válidas, así que un hueco solo quita sus propios
+puntos sin desplazar los demás (`test_sampling_grid_is_fixed_in_clock_hours`).
+
+**Información mutua contra el azar (`mutual_information`).** La IM se estima con vecinos cercanos
+(`mutual_info_regression`), y su nivel de azar se obtiene con 200 permutaciones del objetivo:
+- `mi_p` es la proporción de permutaciones con una IM igual o mayor que la observada, feature por feature;
+- `mi_null_max_95` es el percentil 95 del **máximo** de las 22 IM en cada permutación. Corrige por mirar 22 features a
+  la vez, y es el umbral que usa el reporte.
+
+Las permutaciones suponen muestras intercambiables. El agrupamiento de la volatilidad no lo cumple del todo, así que
+`mi_p` sale optimista, y así lo dice el docstring. `feature_analysis` reúne en una tabla la IM, Pearson y Spearman con
+el objetivo, Spearman con su valor absoluto (¿la feature informa la dirección o el tamaño?), ADF, KPSS y `acf_1`. También
+guarda `mi_all_hours`, la IM con todas las horas (objetivos traslapados), que se reporta solo para mostrar cuánto se
+infla: la IM máxima del fold 1 pasa de 0.056 a 0.183.
+
+**Robustez a la fase de la malla (`offset_robustness`).** La conclusión no debe depender de qué hora arranca la malla,
+así que el análisis se repite en los 25 desfases y se cuenta en cuántos sale significativa cada feature. El umbral de
+azar es **común**: las 200 permutaciones se reparten entre los desfases (8 en cada uno), así que cuesta lo mismo que
+una sola muestra y absorbe la variación entre desfases. Los 25 desfases se traslapan, así que los conteos miden qué tan
+frágil es la conclusión, no son pruebas independientes.
+
+**`plots.write_eda_pdf`.** Escribe las 7 páginas de `btcusdt_eda.pdf`: resumen, regímenes, distribución, autocorrelación,
+estacionariedad, features y robustez, y guarda cada figura como PNG en `docs/figuras/`. La página de regímenes usa el
+train del último fold, para mostrar el ciclo completo; las demás usan el del fold 1. `plots.py` no calcula nada; los
+números vienen de `evaluate.py`. El PDF se escribe sin fecha de creación (`CreationDate: None`) para que dos corridas
+den el mismo archivo.
 
 ## 5. Parte 03 · Entorno semi-Markov y gestor de posiciones (`code/env.py`, JME)
 
@@ -180,12 +236,99 @@ información tardía, `test_obs_lag_also_delays_barrier_volatility`); `cost` e `
 
 ## 6. Parte 04 · Contribución (`code/reward.py`, GC)
 
-> **Pendiente (GC).** `REWARDS`, `net_log_return`, `reward_comparison` y `per_bar_contributions`.
+**La contribución es un argumento del entorno.** `env.make_env(fold_data, split, reward_fn, ...)` recibe una
+función pura `TradeOutcome -> float`. El entorno calcula la contabilidad de la operación (`TradeOutcome`, sección 5) y la
+contribución solo la traduce a un número. `REWARDS` es el registro de las tres que se compararon, y `DEFAULT_REWARD`
+= `"net_log_return"` es la que usan el entrenamiento y la firma de la búsqueda.
+
+**`net_log_return`.** Devuelve `log1p(outcome.net_return)` si se operó y 0 al esperar. `net_return` ya trae descontado
+el costo de entrada y el de salida sobre el capital antes de la decisión, y como cada operación usa todo el capital,
+Σ C = ln(capital final). Por eso el entrenamiento no usa `VecNormalize`: normalizar la recompensa rompería esa
+identidad (sección 7).
+
+**Las alternativas.**
+- `vol_scaled_return` divide el log neto entre σ̂·√H, la escala de las barreras. Con σ̂ = 0 usa `VOL_FLOOR` y queda
+  finita, y con σ̂ NaN lanza `ValueError`, para que un NaN no se cuele en la recompensa (`test_vol_scaled_rejects_nan_vol`).
+- `gross_log_return` es el log del rendimiento bruto, sin costos.
+
+**Comparación con las mismas operaciones (`collect_outcomes`, `reward_comparison`).** Para comparar contribuciones sin
+reentrenar, se corre un episodio de evaluación de la partición con una política fija (aleatorio con
+`default_rng(seed)`, siempre largo o siempre corto) y una contribución que **solo guarda** el `TradeOutcome` y devuelve
+0. Después se le aplica cada función de `REWARDS` a esas mismas operaciones. `reward_comparison` da, por política y
+contribución, la media por decisión, la media por operación y el total. De ahí salen las cifras del reporte (§4),
+como el +0.53 de siempre largo con log bruto contra −5.11 con log neto. `test_comparison_matches_env_with_the_real_reward`
+comprueba que lo grabado es lo mismo que el entorno paga cuando corre con la contribución real.
+
+**Terminal contra por paso (`per_bar_contributions`).** Es solo una herramienta de análisis, porque el entorno siempre
+paga al cierre. Toma una operación y la paga **barra por barra**: el log del cambio del capital marcado a mercado en
+cada cierre. El costo de entrada cae en la primera barra y el de salida en la última, así que la suma es exactamente la
+contribución terminal (`test_per_bar_sums_to_terminal`); solo cambia **cuándo** se paga. Con ella se calcula la
+dilución del crédito del reporte (−0.063 por operación contra −0.015 por barra para siempre largo).
 
 ## 7. Parte 05 · Entrenamiento (`code/train.py`, GC)
 
-> **Pendiente (GC).** `SemiMarkovReplayBuffer`, `train_agent`, `as_policy`, búsqueda en paralelo, `select_config` y
-> reuso con `LAB04_REUSE_MODELS`.
+**`SemiMarkovReplayBuffer`: γ^τ sin reescribir DQN.** Hereda de `ReplayBuffer` de SB3 y agrega un arreglo
+`durations`:
+- `add` lee τ de `info["duration"]` en cada transición. Si falta, lanza `KeyError` en lugar de descontar como si fuera
+  1 h (`test_missing_duration_is_an_error`).
+- `_get_samples` devuelve la muestra de siempre, pero con `discounts = γ^τ`, que es el campo que `DQN.train` ya
+  multiplica por el bootstrap (sección 10). El índice de entorno se sortea una vez y se usa en todos los campos, así que
+  τ corresponde a su transición.
+- El campo `dones` va multiplicado por (1 − `timeouts`): la ruina (`terminated`) corta el bootstrap, y el fin de la
+  ventana de 720 barras (`truncated`) no, porque el mercado sigue (`test_terminated_does_not_bootstrap_but_truncated_does`).
+
+`make_dqn` le pasa al buffer la **misma γ** que al modelo (`replay_buffer_kwargs=dict(gamma=...)`). La γ es **por
+hora**: 0.99 da una vida media de ≈ 69 h. Los hiperparámetros fijos están en `DQN_FIXED`: buffer de 100k, 5k pasos
+antes de aprender, lotes de 64, actualización cada 4 pasos, red objetivo cada 2k y ε final de 0.05.
+
+**`train_agent`: una corrida.** Se fija torch en un hilo (los procesos corren en paralelo), se envuelve el entorno de
+entrenamiento con `Monitor` para obtener la curva (recompensa por episodio = ln del capital del episodio) y se llama
+`model.learn`. Los **puntos de control** los maneja el callback `_Checkpoints`: al llegar a 50k, 100k, …, 300k pasos
+llama `on_checkpoint(model, pasos)`, y después del último detiene el entrenamiento. Los calendarios, como el de
+exploración ε, siguen siendo los del total de pasos. Por eso un modelo detenido en 250k es idéntico al de 250k de una
+corrida completa (`test_training_stops_at_the_last_checkpoint_with_the_same_schedule`), y eso permite que la ablación
+reproduzca el modelo elegido (sección 9.2).
+
+**`run_job`: qué se puntúa en cada punto de control.** Se guarda el modelo en
+`artifacts/models/fold_{k}/cfg{id}_seed{s}_t{pasos}.zip` y se puntúa en **validación** con un recorrido completo
+(`evaluate_policy`, `mode="eval"`). El train se puntúa solo en el último punto, porque es informativo (sobreajuste) y
+recorrer el train completo, de 4 a 7 años, en cada punto de control sería caro. La prueba solo se puntúa en la ablación
+(`score_test`). `score` devuelve `log_growth` = ln(capital final), que es el criterio, y el Sharpe diario, que es
+informativo; el Sharpe mide el primer día desde el capital inicial, como en la parte 06.
+
+**`as_policy`: la política determinista.** Pone el modelo en modo de evaluación y, por observación, toma
+`q_net(obs).argmax()` bajo `no_grad`. En PPO toma la moda de la distribución. Decide lo mismo que
+`model.predict(obs, deterministic=True)` (`test_fast_policy_matches_sb3_predict` y su versión para PPO), pero se salta
+la preparación que SB3 hace en cada llamada, y en recorridos de un año entero eso lo hace varias veces más rápido. Es
+la misma política que va a prueba y que perturba la sensibilidad. Con `mask_account=True` pone la cuenta en 0 antes de
+decidir (ablación).
+
+**Búsqueda en paralelo (`search_jobs`, `hyperparameter_search`).** `search_jobs` arma una corrida por configuración ×
+semilla y fold: 16 × 3 × 4 = 192. `hyperparameter_search` las reparte en un `Pool` con contexto `spawn` y `chunksize=1`,
+porque las corridas duran distinto y así ningún proceso se queda ocioso. Cada proceso arma los datos y los folds una
+sola vez (`_CACHE`), y los resultados se ordenan por (fold, configuración, pasos, semilla), así que la tabla no depende
+de cuál proceso termina primero. Todo queda en `validation_results_fold_{k}.csv`: 16 × 6 × 3 = 288 filas por fold.
+
+**`select_config`: el criterio (A).**
+1. Mediana entre semillas de `val_log_growth` para cada candidato (configuración, pasos).
+2. Gana la mayor; los empates se resuelven con menos pasos y luego con el menor índice. Es una regla fija, no la que se
+   vea mejor después.
+3. De ese candidato, la **semilla mediana**: se ordenan sus 3 corridas por validación (y por semilla) y se toma la
+   posición (n − 1)//2.
+
+`run_training_stage` corre antes `check_env` con las advertencias convertidas en errores y las líneas base
+(`run_baselines`, semilla `SEED + k`, en las tres particiones). Después carga el modelo elegido de cada fold y escribe
+en `run_metadata.json` la elección, las versiones y el tiempo. Esa política, congelada, es la que devuelve a `main`.
+`plots.plot_training_curves` dibuja la curva de las 3 semillas de la configuración elegida y el crecimiento log en
+validación en cada punto de control.
+
+**Reusar modelos (`LAB04_REUSE_MODELS=1`).** `save_search` guarda en `artifacts/models/search.pkl` (no se versiona)
+los resultados, las curvas y una **firma** (`_signature`): la lista de corridas, las rejillas, `DQN_FIXED` y
+`PPO_FIXED`, la recompensa, los parámetros del entorno (`ENV_PARAMETERS`: costo, H, k, intrabarra, episodio, ruina,
+etc.), la lista de features y el SHA-256 del CSV. `load_search` solo devuelve la búsqueda si la firma es idéntica, y en
+cualquier otro caso devuelve `None` y se vuelve a entrenar (`test_saved_search_is_reused_only_with_the_same_settings` y
+`test_reuse_is_refused_if_the_environment_or_features_changed`). Así un cambio en el entorno no puede dejar evaluando
+modelos viejos. La ablación y PPO guardan su propia búsqueda en `artifacts/models/ablation/` y `artifacts/models/ppo/`.
 
 ## 8. Parte 06 · Evaluación en prueba y análisis de operaciones (`code/evaluate.py`, JME)
 
@@ -263,8 +406,49 @@ a mano.
 
 ### 9.2 Ablación, segundo algoritmo y simulación visual (GC)
 
-> **Pendiente (GC).** `ablate`, `MaskAccount`, `ablation_jobs` y el corte en el punto elegido (`_Checkpoints`);
-> `PPO_GRID`, `make_ppo` y `chosen_summary`; `plots.busiest_window` y `write_agent_simulation_gif`.
+**Quitar una familia (`ablate`, `MaskAccount`).** `ABLATION_VARIANTS` tiene la base (`ninguna`), una variante por
+familia de `data.FEATURE_FAMILIES` y la `cuenta`. Hay dos mecanismos:
+- **Familia de mercado:** `ablate` devuelve un `FoldData` sin esas columnas en las tres particiones, así que la
+  observación se achica y la red tiene menos entradas. `raw_features` no se toca, así que las barreras siguen usando σ̂
+  y solo cambia lo que ve la red (`test_ablate_drops_one_family_from_the_observation`).
+- **Cuenta:** el entorno agrega esas 3 variables al final del vector en `_obs`, así que se ponen en 0 en lugar de
+  quitarlas, sin modificar el entorno. Al entrenar lo hace el wrapper `MaskAccount`, y al evaluar,
+  `as_policy(mask_account=True)` (`test_account_ablation_zeroes_the_account_in_training_and_evaluation`).
+
+**Reentrenar solo lo elegido (`ablation_jobs`).** Por fold se reentrena la configuración elegida, con sus 3 semillas,
+por variante: 8 × 3 × 4 = 96 corridas. El total de pasos es 300k, como en la búsqueda, y hay un solo punto de control,
+el elegido. Así `_Checkpoints` detiene el entrenamiento ahí con el mismo calendario de ε, y la base es **el mismo
+modelo** que salió de la búsqueda. `run_ablation_stage` lo verifica: si la validación de la base no coincide con
+`validation_results_fold_{k}.csv` (tolerancia 1e-5), lanza `RuntimeError`. Estas corridas sí se puntúan en prueba
+(`score_test=True`), porque la ablación se reporta, pero no reelige nada.
+
+**`ablation_table`.** Da por fold y variante la mediana entre semillas, **columna por columna**, del crecimiento log en
+validación y en prueba, del Sharpe y de las operaciones, más Δ contra la base y la media de los folds. Por eso la fila
+base no es el modelo de prueba de la parte 06, que es una sola semilla (reporte, §9).
+
+**Segundo algoritmo: PPO.** `PPO_GRID` tiene 8 configuraciones (tasa {1e-4, 3e-4} × γ {0.99, 0.995} × entropía
+{0, 0.01}) con la red fija en [64, 64], la que eligió DQN en los 4 folds, para que el cómputo quepa. `PPO_FIXED` tiene
+`n_steps` 2048, lotes de 64, 10 épocas, λ de GAE 0.95 y recorte 0.2. Reusa toda la maquinaria de DQN:
+- `search_jobs(..., algo="ppo")` corre la misma búsqueda con las mismas semillas y puntos de control, y `make_model`
+  elige `make_ppo`;
+- la selección es el mismo criterio (A) (`chosen_summary`, que llama `select_config` y agrega el mínimo, el máximo y
+  cuántos candidatos tienen mediana > 0).
+
+**Aproximación declarada:** el GAE de PPO no admite τ variable, así que descuenta con γ por decisión. `run_second_algorithm_stage`
+escribe `validation_results_ppo.csv` y, por fold, toma el elegido de cada algoritmo (DQN se relee de su CSV y de sus
+modelos), lo evalúa **una vez** en prueba y escribe `algorithm_comparison.csv`.
+
+**Simulación visual (`plots.busiest_window`, `plots.write_agent_simulation_gif`).** La pidió el profesor.
+- **Tramo con criterio fijo:** `busiest_window` recorre ventanas de 14 días (`SIMULATION_DAYS`) que empiezan a
+  medianoche UTC y elige la que tiene más **entradas** del agente entre los 4 folds de prueba. Los empates van al fold y
+  la fecha más tempranos. Salió el fold 3, del 23 de febrero al 9 de marzo de 2025, con 18 operaciones. Elegir el
+  tramo a mano permitiría elegir aquel en el que el agente se ve mejor.
+- **Animación:** `FuncAnimation` dibuja un cuadro cada 2 h (`step_hours`) a 8 cuadros por segundo con `PillowWriter`.
+  Arriba muestra el precio hasta la hora actual, la posición sombreada (verde = largo, naranja = corto), las entradas
+  (▲/▼), las salidas con su razón y, mientras la posición está abierta, el stop y el take-profit. Abajo muestra el
+  capital del agente contra comprar y mantener BTC, los dos en 1 al inicio del tramo.
+- **No vuelve a correr el modelo:** solo lee la bitácora y las curvas de capital que devolvió `run_evaluation_stage`,
+  así que el GIF no puede contradecir a `trade_log_fold_3.csv`.
 
 ## 10. Parte 08 · De la formulación de Powell al código
 
@@ -313,7 +497,38 @@ datos.
 - `test_metrics.py` (8, JME): fórmulas de §3.7 a mano, comprar y mantener con costos en ambos lados, calendario
   diario con día 0, alfa y agregados, ventana del drawdown y JSON sin NaN.
 - `test_sensitivity.py` (5, JME): ver la sección 9.1.
-- `test_eda.py` (14), `test_reward.py` (13) y `test_train.py` (39) son de GC.
+- `test_eda.py` (14, GC):
+  - **Giros y regímenes a mano** con series sintéticas (100 → 200 → 100 → 200; una caída de 30 % no parte el
+    régimen). Los tramos de cada fold cubren su train sin traslape, y hay al menos 4 (pregunta 1).
+  - **Rendimientos que cruzan huecos** excluidos. ADF y KPSS distinguen una caminata aleatoria de ruido blanco.
+  - **Malla de muestreo:** sin traslape, recorre las 24 horas y está fija en el reloj con 3 desfases.
+  - **Causalidad del análisis:** el objetivo termina dentro del train, y cambiar todos los precios posteriores al train
+    no cambia el análisis.
+  - **IM:** una señal plantada supera el umbral de azar y una de ruido no. `offset_robustness` coincide con contar a
+    mano.
+- `test_reward.py` (13, GC):
+  - **Las tres contribuciones a mano:** largo 100 → 102 = ln(1.017475), corto, salida por stop con costo de salida,
+    esperar = 0, escala σ̂·√H y bruta sin costos. Una σ̂ NaN es error.
+  - **Dentro del entorno:** la contribución es el log del capital después de cerrar, y una salida por stop cobra los dos
+    costos.
+  - **Por barra:** pagar barra por barra suma lo mismo que la terminal.
+  - **Datos reales:** en el fold 1 el aleatorio pierde con costos, y lo grabado por `collect_outcomes` coincide con lo
+    que paga el entorno.
+- `test_train.py` (39, GC):
+  - **Buffer semi-Markov:** γ^τ por transición (1, 24 y 7 h), la ruina sin bootstrap y el fin de ventana con
+    bootstrap, `KeyError` sin duración, y el DQN usa el buffer con su misma γ.
+  - **Puntaje y líneas base:** `score` a mano, siempre plano no se mueve y el aleatorio pierde en las tres particiones.
+  - **Rejilla y reproducibilidad:** 16 configuraciones completas; misma semilla, mismo puntaje en validación.
+  - **`select_config`:** mediana y no la mejor semilla, los pasos como hiperparámetro y los empates por menos pasos y
+    luego menor índice.
+  - **Búsqueda:** solo toca train y validación; el train se puntúa solo en el último punto de control; detenerse en un
+    punto de control da el mismo modelo que la corrida completa.
+  - **`as_policy`** decide lo mismo que `model.predict(deterministic=True)` con DQN y con PPO.
+  - **Reuso:** solo con la misma firma, y se rechaza si cambian el entorno o las features.
+  - **Ablación y PPO:** una variante por familia más la cuenta; `ablate` por familia (parametrizada en las 6); la cuenta
+    en 0 al entrenar y al evaluar; las corridas de la ablación; `ablation_table` y `chosen_summary` a mano; las rejillas
+    y búsquedas de PPO.
+  - **Figura:** `plot_training_curves` se escribe.
 
-> **Pendiente (GC).** Qué cubren `test_eda.py`, `test_reward.py` y `test_train.py` (en particular el buffer
-> semi-Markov, `as_policy` contra `model.predict` y el reuso de modelos).
+  El GIF no tiene prueba propia: solo dibuja la bitácora y las curvas que ya verifican `test_accounting.py` y
+  `test_metrics.py`.
