@@ -56,7 +56,8 @@ líneas base y de la evaluación (`SEED + k`) se pasan explícitamente a cada fu
   siempre entrena.
 
 **Tiempo.** ≈ 86 min en una Mac de 11 núcleos con 10 procesos: ≈ 41 min de DQN (192 corridas), ≈ 13 de ablación
-(96) y ≈ 33 de PPO (96). Todo lo demás tarda unos minutos. Con `LAB04_REUSE_MODELS=1`, ≈ 3.5 min.
+(96) y ≈ 33 de PPO (96). Todo lo demás tarda unos minutos. En una Mac M2 de 8 núcleos (7 procesos), desde un clon
+limpio, ≈ 155 min (69 de DQN) con los mismos artefactos. Con `LAB04_REUSE_MODELS=1`, ≈ 3.5 min.
 
 **Un detalle del arranque.** La carpeta obligatoria `code/` se llama igual que un módulo de la biblioteca estándar
 (`code`). `main.py` pone la raíz del repo al inicio de `sys.path` y descarta un `code` ya importado que no sea el
@@ -480,7 +481,7 @@ C + (1 − terminado)·γ^τ·max Q̄(S′, ·) sin reescribir el algoritmo.
 
 ## 11. Pruebas (`tests/`)
 
-`pytest -q` corre 117 pruebas en ≈ 30 s. Las de los folds reales leen `data/Binance_BTCUSDT_1h.csv`; las de contabilidad
+`pytest -q` corre 117 pruebas en ≈ 1 min (58 s en el clon limpio). Las de los folds reales leen `data/Binance_BTCUSDT_1h.csv`; las de contabilidad
 usan trayectorias sintéticas calculadas a mano, para que un error del entorno no se esconda detrás de un error de los
 datos.
 
