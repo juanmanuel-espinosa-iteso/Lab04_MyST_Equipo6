@@ -34,8 +34,8 @@ REPETIR hasta cumplir el criterio de terminado:
       (p. ej. con el rango típico de la barra horaria o el movimiento en minutos).
 - [x] **Ejecución:** a qué precio llena el simulador y qué pasa al operar tamaño (profundidad del libro, slippage);
       sensibilidad a un costo extra por lado.
-- [ ] **Capacidad y saturación:** si 50 fondos operan algo similar; quién está del otro lado y por qué.
-- [ ] **Cambio de régimen:** qué pasa si los próximos 12 meses se parecen a 2018, a 2022 o a un régimen ausente; qué
+- [x] **Capacidad y saturación:** si 50 fondos operan algo similar; quién está del otro lado y por qué.
+- [x] **Cambio de régimen:** qué pasa si los próximos 12 meses se parecen a 2018, a 2022 o a un régimen ausente; qué
       variables se degradarían más (con el análisis de features de la parte 02 y la ablación).
 - [x] **Ablación (pregunta 7):** reentrenar quitando cada familia de variables con la configuración elegida y varias semillas
       → `ablation.csv`.
@@ -43,9 +43,9 @@ REPETIR hasta cumplir el criterio de terminado:
 
 **Estado (2026-11-27, JME):** los 4 escenarios de JME corren con el agente congelado de la parte 05 y, como referencia,
 con siempre largo y aleatorio (`run_sensitivity`, `latency_cost`, `same_trades_share`, `run_sensitivity_stage` →
-`sensitivity.csv`, `tests/test_sensitivity.py`, notebook 07). Cifras en `docs/decisiones.md`. Falta escribir en el
-reporte las respuestas de capacidad/saturación y cambio de régimen (texto, con el análisis de la parte 02). Ablación y
-segundo algoritmo: GC.
+`sensitivity.csv`, `tests/test_sensitivity.py`, notebook 07). Cifras en `docs/decisiones.md`. Capacidad/saturación y
+cambio de régimen quedaron escritos en el reporte §10 (2026-11-28): volumen por hora de Binance contra 50 fondos, y
+2018, 2022 y un régimen ausente con las features que se degradarían. Ablación y segundo algoritmo: GC.
 
 **Estado (2026-11-27, GC):** ablación y segundo algoritmo en `run_ablation_stage` y `run_second_algorithm_stage`
 (`ablation.csv`, `algorithm_comparison.csv`, `validation_results_ppo.csv`), `code/train.py` (`ablate`, `MaskAccount`,

@@ -1,0 +1,501 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Lab04 · Equipo 6 · Presentación</title>
+<!--
+  Presentación del Lab04 (exposición del 30 de noviembre de 2026). 13 diapositivas más portada y cierre, 16:9.
+  PDF:  python docs/presentacion_figuras.py && python docs/generar_pdf.py presentacion  →  docs/presentacion.pdf
+  Exponer: abrir este archivo en el navegador (← → o espacio para cambiar, F para pantalla completa); la diapositiva 4
+  anima artifacts/agent_simulation.gif. El PDF lleva un cuadro fijo en su lugar.
+  Cifras: artifacts/ (las mismas del reporte; la sección del reporte va en el pie de cada diapositiva).
+  Reparto: GC 1–6 y 11–12, JME 7–10 y 13, cierre los dos. Guiones: docs/guion_presentacion_gc.md y _jme.md.
+-->
+<style>
+@page { size: 13.333in 7.5in; margin: 0; }
+:root {
+  --ink: #1d1d1f; --muted: #5f6368; --line: #d9dce1; --soft: #f3f4f6;
+  --accent: #c7522a; --blue: #257de0; --orange: #f47230; --green: #00a383;
+  --up: #e4f1ff; --down: #fde8dd;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: #fff; color: var(--ink);
+  font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.slide { position: relative; width: 13.333in; height: 7.5in; padding: 40px 60px 54px; overflow: hidden;
+  break-after: page; display: flex; flex-direction: column; }
+.slide:last-child { break-after: auto; }
+.kicker { font-size: 15px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin: 0 0 6px; }
+h2 { font-size: 33px; line-height: 1.15; margin: 0 0 22px; font-weight: 750; letter-spacing: -.01em; }
+.body { flex: 1; display: flex; gap: 36px; min-height: 0; }
+.col { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.narrow { flex: 0 0 37%; }
+ul { margin: 0; padding-left: 22px; }
+li { font-size: 20px; line-height: 1.38; margin: 0 0 12px; }
+li b, p b { color: var(--ink); }
+.sub { font-size: 17px; color: var(--muted); }
+p { font-size: 20px; line-height: 1.4; margin: 0 0 12px; }
+img { display: block; max-width: 100%; max-height: 100%; object-fit: contain; }
+.fig { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; }
+.caption { font-size: 14px; color: var(--muted); margin-top: 6px; }
+table { border-collapse: collapse; width: 100%; font-size: 19px; }
+th, td { padding: 7px 10px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; }
+th { font-size: 15px; font-weight: 650; color: var(--muted); text-transform: uppercase; letter-spacing: .03em; border-bottom: 2px solid var(--ink); }
+tr.hl td { background: var(--soft); font-weight: 700; }
+.neg { color: #b3261e; } .pos { color: #137a4b; }
+.box { background: var(--soft); border-left: 5px solid var(--accent); padding: 14px 18px; border-radius: 4px; }
+.box p { font-size: 19px; margin: 0; }
+.formula { font-family: "STIX Two Math", "Cambria Math", Georgia, serif; font-size: 25px; text-align: center; margin: 4px 0 14px; }
+.footer { position: absolute; left: 60px; right: 60px; bottom: 18px; display: flex; justify-content: space-between;
+  font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 8px; }
+.who { font-weight: 700; color: var(--ink); }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; }
+.big { font-size: 58px; font-weight: 800; letter-spacing: -.02em; line-height: 1; }
+.stat { flex: 1; padding: 16px 20px; border-radius: 6px; background: var(--soft); }
+.stat .label { font-size: 16px; color: var(--muted); margin-top: 8px; }
+/* portada y cierre */
+.cover { justify-content: center; padding: 60px 90px; background: #14171c; color: #fff; }
+.cover .kicker { color: #f0a07e; font-size: 17px; }
+.cover h1 { font-size: 50px; line-height: 1.1; margin: 8px 0 26px; letter-spacing: -.02em; max-width: 1050px; }
+.cover p { font-size: 22px; color: #c9ced6; margin: 0 0 8px; }
+.cover .line { width: 90px; height: 5px; background: var(--accent); margin: 34px 0 22px; }
+/* línea de tiempo de los folds */
+.folds { display: flex; flex-direction: column; gap: 10px; margin-top: 4px; }
+.fold { display: flex; align-items: center; gap: 12px; font-size: 16px; }
+.fold .name { width: 62px; color: var(--muted); font-weight: 650; }
+.fold .bar { flex: 1; display: flex; height: 30px; }
+.seg { height: 100%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 650; color: #fff; }
+.tr { background: #9aa3ad; } .va { background: var(--blue); } .te { background: var(--accent); } .no { background: transparent; }
+.axis { display: flex; margin-left: 74px; font-size: 13px; color: var(--muted); }
+.axis span { flex: 1; text-align: left; }
+.legend { display: flex; gap: 18px; font-size: 14px; color: var(--muted); margin-top: 8px; margin-left: 74px; }
+.legend i { display: inline-block; width: 14px; height: 14px; border-radius: 2px; vertical-align: -2px; margin-right: 6px; }
+/* El PDF (impresión) lleva el cuadro fijo; en pantalla, una diapositiva a la vez con el GIF animado en la 4. */
+@media print { .screen-only { display: none !important; } }
+@media screen {
+  .print-only { display: none !important; }
+  html, body { height: 100%; overflow: hidden; background: #000; }
+  .slide { display: none; position: absolute; top: 50%; left: 50%; width: 1280px; height: 720px;
+    transform: translate(-50%, -50%) scale(var(--fit, 1)); }
+  .slide:not(.cover) { background: #fff; }
+  .slide.active { display: flex; }
+  #simulacion { cursor: pointer; }
+  .nav-hint { position: fixed; right: 14px; bottom: 10px; font-size: 12px; color: #8a8f98; font-family: -apple-system, Arial, sans-serif; }
+  :fullscreen .nav-hint { display: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- ============================================================ PORTADA -->
+<section class="slide cover">
+  <div class="kicker">Lab04 · Microestructuras y Sistemas de Trading · ITESO</div>
+  <h1>Un agente de reinforcement learning para BTCUSDT horario: entorno semi-Markov y evaluación walk-forward</h1>
+  <p>Equipo 6 · Gonzalo Cano y Juan Manuel Espinosa</p>
+  <p>30 de noviembre de 2026</p>
+  <div class="line"></div>
+  <p style="color:#fff;font-size:24px">El agente no le gana a no operar en ninguno de los 4 folds de prueba, y la pérdida se explica por costos.</p>
+</section>
+
+<!-- ============================================================ 1 · GC -->
+<section class="slide">
+  <div class="kicker">El problema y el protocolo</div>
+  <h2>Decidir cada hora si operar BTC, con costos reales y sin ver el futuro</h2>
+  <div class="body">
+    <div class="col narrow">
+      <ul>
+        <li><b>Datos:</b> 75,082 barras horarias de Binance (ago-2017 a abr-2026). Las 1,114 horas faltantes no se rellenan.</li>
+        <li><b>Acción</b> al cierre de cada hora estando plano: esperar, largo o corto, con todo el capital y sin apalancamiento.</li>
+        <li><b>Costo:</b> 0.125 % por lado, en la entrada y en la salida.</li>
+        <li><b>Prueba tocada una vez</b>, con el modelo congelado. El normalizador de cada fold solo ve su train.</li>
+      </ul>
+    </div>
+    <div class="col" style="justify-content:center">
+      <p class="sub" style="margin-bottom:14px">Walk-forward con ventana expansiva: el train crece un año por fold</p>
+      <div class="folds">
+        <div class="fold"><span class="name">Fold 1</span><div class="bar">
+          <div class="seg tr" style="flex:4.3">train 2017–2021</div><div class="seg va" style="flex:1">2022</div><div class="seg te" style="flex:1">2023</div><div class="seg no" style="flex:3.33"></div></div></div>
+        <div class="fold"><span class="name">Fold 2</span><div class="bar">
+          <div class="seg tr" style="flex:5.3">train 2017–2022</div><div class="seg va" style="flex:1">2023</div><div class="seg te" style="flex:1">2024</div><div class="seg no" style="flex:2.33"></div></div></div>
+        <div class="fold"><span class="name">Fold 3</span><div class="bar">
+          <div class="seg tr" style="flex:6.3">train 2017–2023</div><div class="seg va" style="flex:1">2024</div><div class="seg te" style="flex:1">2025</div><div class="seg no" style="flex:1.33"></div></div></div>
+        <div class="fold"><span class="name">Fold 4</span><div class="bar">
+          <div class="seg tr" style="flex:7.3">train 2017–2024</div><div class="seg va" style="flex:1">2025</div><div class="seg te" style="flex:.33">26</div><div class="seg no" style="flex:1"></div></div></div>
+      </div>
+      <div class="legend"><span><i class="tr"></i>entrenamiento</span><span><i class="va"></i>validación (elige el modelo)</span><span><i class="te"></i>prueba (una sola vez)</span></div>
+      <p class="sub" style="margin-top:22px">4 años de prueba: 2023, 2024, 2025 y enero a abril de 2026.</p>
+    </div>
+  </div>
+  <div class="footer"><span>Reporte §1 · <code>folds.json</code>, <code>data_report.json</code></span><span><span class="who">GC</span> · 1</span></div>
+</section>
+
+<!-- ============================================================ 2 · GC -->
+<section class="slide">
+  <div class="kicker">Pregunta 1 · Regímenes del entrenamiento</div>
+  <h2>El train atraviesa regímenes opuestos: de −83 % a +1,224 %, con volatilidad anual de 48 % a 108 %</h2>
+  <div class="body" style="flex-direction:column;gap:10px">
+    <div class="fig"><img src="figuras/pres_regimenes.png" alt="Regímenes del train del fold 4"></div>
+    <div style="display:flex;gap:18px">
+      <div class="stat"><div class="big" style="font-size:40px">10 tramos</div><div class="label">en el train del fold 4 (8 en el del fold 1), con giros de 45 % en el cierre diario</div></div>
+      <div class="stat"><div class="big" style="font-size:40px">87–92 %</div><div class="label">volatilidad anual de las caídas de 2018, 2019–20 y 2021; las alzas de 2019 y 2020–21, 64–71 %</div></div>
+      <div class="stat"><div class="big" style="font-size:40px">A posteriori</div><div class="label">los giros solo describen el train; el agente ve volatilidad, tendencia y caída desde el máximo, con datos hasta t</div></div>
+    </div>
+  </div>
+  <div class="footer"><span>Reporte §2 · <code>regimes.csv</code>, <code>btcusdt_eda.pdf</code></span><span><span class="who">GC</span> · 2</span></div>
+</section>
+
+<!-- ============================================================ 3 · GC -->
+<section class="slide">
+  <div class="kicker">Pregunta 2 · Estado de información</div>
+  <h2>Las variables predicen cuánto se va a mover el precio, no hacia dónde</h2>
+  <div class="body">
+    <div class="col" style="flex:1.25"><div class="fig"><img src="figuras/eda_robustez.png" alt="Robustez a la fase de la malla"></div></div>
+    <div class="col narrow">
+      <ul>
+        <li><b>Tamaño:</b> volatilidad y creencia superan el azar en 9–21 de 25 muestras y se relacionan con |rendimiento| en las 25.</li>
+        <li><b>Dirección:</b> la mejor es <code>ret_24h</code> (ρ = −0.044), significativa en 5–11 de 25; por azar se esperaría ≈ 1.</li>
+        <li><b>Estado:</b> 22 variables en 6 familias + 3 de la cuenta. Muestra sin traslape cada 25 h, en sus 25 desfases.</li>
+        <li><b>Rechazado:</b> la ventana de precios crudos. El log-precio tiene raíz unitaria (ADF p = 0.83).</li>
+      </ul>
+      <div class="box" style="margin-top:8px"><p>Con 0.25 % por vuelta, esto anticipa una ventaja direccional chica.</p></div>
+    </div>
+  </div>
+  <div class="footer"><span>Reporte §2 · <code>feature_robustness_fold_1.csv</code> (train del fold 1)</span><span><span class="who">GC</span> · 3</span></div>
+</section>
+
+<!-- ============================================================ 4 · GC (con el esquema de JME) -->
+<section class="slide">
+  <div class="kicker">Formulación semi-Markov y simulación visual</div>
+  <h2>El agente solo decide estando plano; el gestor de posiciones cierra</h2>
+  <div class="body">
+    <div class="col" style="flex:0 0 46%">
+      <svg viewBox="0 0 560 250" width="100%" style="margin-bottom:14px" font-family="-apple-system, Helvetica Neue, Arial" font-size="15">
+        <line x1="20" y1="150" x2="540" y2="150" stroke="#1d1d1f" stroke-width="2"/>
+        <rect x="120" y="70" width="300" height="160" fill="#f3f4f6"/>
+        <line x1="120" y1="80" x2="420" y2="80" stroke="#00a383" stroke-width="2.5" stroke-dasharray="7 5"/>
+        <line x1="120" y1="220" x2="420" y2="220" stroke="#b3261e" stroke-width="2.5" stroke-dasharray="7 5"/>
+        <text x="428" y="85" fill="#00a383" font-weight="700">take-profit</text>
+        <text x="428" y="225" fill="#b3261e" font-weight="700">stop</text>
+        <text x="270" y="205" text-anchor="middle" fill="#5f6368">barreras a ±1·σ̂·√24 de la entrada</text>
+        <polyline points="120,150 160,138 195,160 230,120 265,132 300,98 335,110 370,80" fill="none" stroke="#257de0" stroke-width="2.5"/>
+        <circle cx="40" cy="150" r="9" fill="#c7522a"/>
+        <text x="40" y="185" text-anchor="middle" font-weight="700">decide</text>
+        <text x="40" y="203" text-anchor="middle" fill="#5f6368">cierre de t</text>
+        <circle cx="120" cy="150" r="7" fill="#1d1d1f"/>
+        <text x="120" y="50" text-anchor="middle" font-weight="700">entra</text>
+        <text x="120" y="32" text-anchor="middle" fill="#5f6368">apertura de t + 1</text>
+        <circle cx="370" cy="80" r="7" fill="#00a383"/>
+        <text x="370" y="48" text-anchor="middle" font-weight="700">sale</text>
+        <circle cx="500" cy="150" r="9" fill="#c7522a"/>
+        <text x="500" y="185" text-anchor="middle" font-weight="700">decide</text>
+        <text x="500" y="203" text-anchor="middle" fill="#5f6368">siguiente época</text>
+        <line x1="40" y1="242" x2="500" y2="242" stroke="#5f6368" stroke-width="1.5"/>
+        <text x="270" y="238" text-anchor="middle" fill="#5f6368">τ horas de reloj → descuento γ^τ</text>
+      </svg>
+      <ul>
+        <li>3 acciones: <b>esperar, largo o corto</b>. No hay acción de cerrar: sale el gestor por stop, take-profit o a las 24 h.</li>
+        <li><b>DQN aprende cuándo entrar</b> (VFA); el gestor es una regla fija (PFA).</li>
+        <li>Cada decisión dura lo que dura la operación, de 1 a 24 h; por eso el descuento es γ^τ.</li>
+      </ul>
+    </div>
+    <div class="col">
+      <div class="fig">
+        <img class="print-only" src="figuras/pres_simulacion_abierta.png" alt="Cuadro de la simulación con una posición abierta">
+        <img class="screen-only" id="simulacion" src="../artifacts/agent_simulation.gif" alt="Simulación animada del agente" title="Clic para reiniciar">
+      </div>
+      <p class="caption print-only">Cuadro de <code>agent_simulation.gif</code> (en vivo durante la exposición): fold 3, 23-feb a 9-mar de 2025, las 2 semanas de prueba con más operaciones (18). Al final del tramo, agente −5.5 % y BTC −10.6 %.</p>
+      <p class="caption screen-only"><code>agent_simulation.gif</code> (≈ 20 s; empieza al entrar a la diapositiva y se reinicia con clic): fold 3, 23-feb a 9-mar de 2025, las 2 semanas de prueba con más operaciones (18). Al final del tramo, agente −5.5 % y BTC −10.6 %.</p>
+    </div>
+  </div>
+  <div class="footer"><span>Reporte §3 y §9 · Apéndice A · <code>env.py</code>, <code>plots.write_agent_simulation_gif</code></span><span><span class="who">GC</span> · 4</span></div>
+</section>
+
+<!-- ============================================================ 5 · GC -->
+<section class="slide">
+  <div class="kicker">Pregunta 3 · Función de contribución</div>
+  <h2>Se paga el log neto de cada operación al cerrarla: la suma es exactamente el crecimiento del capital</h2>
+  <div class="body" style="flex-direction:column;gap:16px">
+    <div class="formula">C = ln(1 + s·(P<sub>sal</sub> − P<sub>ent</sub>)/P<sub>ent</sub> − c·(P<sub>ent</sub> + P<sub>sal</sub>)/P<sub>ent</sub>) &nbsp;·&nbsp; esperar = 0 &nbsp;·&nbsp; Σ C = ln(capital final)</div>
+    <div style="display:flex;gap:30px;flex:1">
+      <div class="col">
+        <p style="font-weight:750;color:var(--green);margin-bottom:8px">Elegida: terminal, con descuento γ^τ</p>
+        <ul>
+          <li>El agente no actúa durante la operación, así que no hay nada que acreditar barra por barra.</li>
+          <li>Sin coeficientes de moldeo: optimiza lo mismo que se evalúa.</li>
+        </ul>
+      </div>
+      <div class="col">
+        <p style="font-weight:750;color:#b3261e;margin-bottom:8px">Rechazada: por paso (a mercado en cada barra)</p>
+        <ul>
+          <li><b>Diluye el crédito:</b> la señal/ruido de siempre largo cae de −0.063 por operación a −0.015 por barra.</li>
+          <li><b>Sesgo temporal:</b> el costo llega como castigo inmediato y la ganancia tardía pesa menos.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="box"><p><b>Y sin costos no sirve:</b> con log bruto, siempre largo suma +0.53, cuando en realidad su capital cae a 0.6 % del inicial (−5.11 en log).</p></div>
+  </div>
+  <div class="footer"><span>Reporte §4 · <code>reward.py</code>, notebook 04 (train del fold 1)</span><span><span class="who">GC</span> · 5</span></div>
+</section>
+
+<!-- ============================================================ 6 · GC -->
+<section class="slide">
+  <div class="kicker">Entrenamiento y selección</div>
+  <h2>96 candidatos por fold, elegidos solo en validación: en los folds 2 y 4 ni el mejor le gana a no operar</h2>
+  <div class="body">
+    <div class="col" style="flex:1"><div class="fig"><img src="../artifacts/training_curves_fold_1.png" alt="Curvas de entrenamiento del fold 1"></div></div>
+    <div class="col">
+      <table style="font-size:17px">
+        <tr><th>Fold</th><th>Pasos</th><th>Mediana</th><th>Semillas (0, 1, 2)</th><th>&gt; 0</th></tr>
+        <tr><td>1</td><td>300k</td><td class="pos">+0.225</td><td>+0.225 · +0.609 · −0.255</td><td>2 de 96</td></tr>
+        <tr><td>2</td><td>300k</td><td class="neg">−0.253</td><td>−0.125 · −0.253 · −0.485</td><td>0 de 96</td></tr>
+        <tr><td>3</td><td>250k</td><td class="pos">+0.005</td><td>+0.037 · +0.005 · −0.998</td><td>1 de 96</td></tr>
+        <tr><td>4</td><td>300k</td><td class="neg">−0.063</td><td>+0.053 · −0.063 · −0.568</td><td>0 de 96</td></tr>
+      </table>
+      <ul style="margin-top:16px">
+        <li>16 configuraciones × 6 puntos de control (50k–300k pasos), con 3 semillas cada una.</li>
+        <li><b>Criterio fijado antes de ver resultados:</b> la mediana entre semillas del crecimiento log. A prueba va la semilla mediana, no la mejor.</li>
+        <li><b>Sobreajuste:</b> +17 a +22 en el train contra −0.45 a −0.80 en validación, por eso los pasos se eligen en validación.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer"><span>Reporte §5 · <code>validation_results_fold_{k}.csv</code>, <code>run_metadata.json</code> · misma configuración en los 4 folds: 5e-4, γ 0.99/h, [64, 64]</span><span><span class="who">GC</span> · 6</span></div>
+</section>
+
+<!-- ============================================================ 7 · JME -->
+<section class="slide">
+  <div class="kicker">Preguntas 4 y 5 · Resultado en prueba</div>
+  <h2>El agente pierde en los 4 folds y no supera a ningún benchmark después de costos</h2>
+  <div class="body">
+    <div class="col" style="flex:2.1">
+      <div class="grid2" style="gap:4px 8px">
+        <img src="../artifacts/equity_curves_test_fold_1.png" alt="Fold 1">
+        <img src="../artifacts/equity_curves_test_fold_2.png" alt="Fold 2">
+        <img src="../artifacts/equity_curves_test_fold_3.png" alt="Fold 3">
+        <img src="../artifacts/equity_curves_test_fold_4.png" alt="Fold 4">
+      </div>
+    </div>
+    <div class="col">
+      <table style="font-size:17px">
+        <tr><th></th><th>Rend. total</th><th>Sharpe</th></tr>
+        <tr class="hl"><td>Agente</td><td class="neg">−15.2 % ± 9.5</td><td>−0.83</td></tr>
+        <tr><td>BTC comprar<br>y mantener</td><td class="pos">+64.7 % ± 85.8</td><td>0.94</td></tr>
+        <tr><td>S&amp;P 500</td><td class="pos">+17.2 % ± 9.4</td><td>1.34</td></tr>
+        <tr><td>Siempre plano</td><td>0</td><td>—</td></tr>
+        <tr><td>Siempre largo</td><td class="neg">−52.0 %</td><td>−2.02</td></tr>
+        <tr><td>Aleatorio</td><td class="neg">−63.3 %</td><td>−2.92</td></tr>
+      </table>
+      <p class="sub" style="margin-top:14px">Por fold: −14.0 %, −25.4 %, −18.7 % y −2.8 %. Le gana al aleatorio y a siempre largo porque opera menos, no porque tenga ventaja.</p>
+    </div>
+  </div>
+  <div class="footer"><span>Reporte §6 · <code>metrics_summary.csv</code> (media ± desviación entre folds)</span><span><span class="who">JME</span> · 7</span></div>
+</section>
+
+<!-- ============================================================ 8 · JME -->
+<section class="slide">
+  <div class="kicker">Pregunta 4 · Por qué pierde</div>
+  <h2>En los folds 2–4 el agente gana en bruto y pierde por costos</h2>
+  <div class="body">
+    <div class="col">
+      <table style="font-size:22px">
+        <tr><th>Fold</th><th>Bruto</th><th>Costos</th><th>Neto</th><th>Operaciones</th></tr>
+        <tr><td>1 (2023)</td><td class="neg">−0.063</td><td>0.077</td><td class="neg">−0.140</td><td>33</td></tr>
+        <tr class="hl"><td>2 (2024)</td><td class="pos">+0.071</td><td>0.326</td><td class="neg">−0.254</td><td>142</td></tr>
+        <tr><td>3 (2025)</td><td class="pos">+0.240</td><td>0.427</td><td class="neg">−0.187</td><td>186</td></tr>
+        <tr><td>4 (2026)</td><td class="pos">+0.017</td><td>0.045</td><td class="neg">−0.028</td><td>18</td></tr>
+      </table>
+      <p class="sub" style="margin-top:10px">En unidades del capital inicial, de la bitácora de cada fold.</p>
+    </div>
+    <div class="col narrow">
+      <ul>
+        <li><b>La pérdida crece con las operaciones:</b> 33 y 18 en los folds 1 y 4, contra 142 y 186 en los folds 2 y 3.</li>
+        <li><b>El fold 2 (2024) es el más débil,</b> y la validación ya lo advertía: ninguno de sus 96 candidatos tenía mediana positiva.</li>
+        <li>En el fold 2, el 62 % de las operaciones son cortos en un año en que BTC sube 121 %.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer"><span>Reporte §6 · <code>trade_log_fold_{k}.csv</code></span><span><span class="who">JME</span> · 8</span></div>
+</section>
+
+<!-- ============================================================ 9 · JME -->
+<section class="slide">
+  <div class="kicker">§3.9 · Análisis de operaciones</div>
+  <h2>Las peores pérdidas son stops justo después de choques extremos</h2>
+  <div class="body">
+    <div class="col" style="flex:1.25"><div class="fig"><img src="../artifacts/max_drawdown_fold_2.png" alt="Mayor drawdown, fold 2"></div></div>
+    <div class="col narrow">
+      <ul>
+        <li><b>Las 3 peores, todas por stop:</b> corto del 5-ago-2024 (−7.3 %), corto del 7-mar-2025 (−6.1 %) y largo del 14-mar-2023 (−6.0 %).</li>
+        <li>El stop está a σ̂·√24 con todo el capital, así que la pérdida crece con la volatilidad del momento.</li>
+        <li><b>Mayor drawdown:</b> fold 2, −37.6 % en 7 meses laterales. Los costos son el 55 % de la pérdida.</li>
+        <li><b>Correlación con BTC</b> de −0.49 a +0.23: no es un largo de BTC disfrazado.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer"><span>Reporte §7 · <code>trade_analysis.json</code>, <code>max_drawdown_fold_2.png</code></span><span><span class="who">JME</span> · 9</span></div>
+</section>
+
+<!-- ============================================================ 10 · JME -->
+<section class="slide">
+  <div class="kicker">Pregunta 6 · Sensibilidad a los supuestos del simulador</div>
+  <h2>Los supuestos del simulador mueven el resultado tanto como la estrategia</h2>
+  <div class="body">
+    <div class="col">
+      <table style="font-size:21px">
+        <tr><th>Escenario (un supuesto a la vez)</th><th>Δ rend. total</th><th>Oper. repetidas</th></tr>
+        <tr><td>Take-profit primero</td><td>0</td><td>100 %</td></tr>
+        <tr><td>Datos con 1 barra de retraso</td><td class="neg">−5.7 ± 6.8 pp</td><td>6–14 %</td></tr>
+        <tr class="hl"><td>Latencia de 2 s (≈ 1.5 pb por lado)</td><td>+6.5 ± 13.4 pp</td><td>78–100 %</td></tr>
+        <tr><td>+5 pb por lado</td><td class="neg">−4.9 pp</td><td>75–100 %</td></tr>
+        <tr><td>+10 pb por lado</td><td class="neg">−11.6 pp</td><td>70–100 %</td></tr>
+        <tr><td>+25 pb por lado</td><td class="neg">−26.3 pp</td><td>52–100 %</td></tr>
+      </table>
+      <p class="sub" style="margin-top:10px">Media ± desviación de los 4 folds, agente. Ninguna de sus 379 operaciones toca stop y take-profit en la misma barra.</p>
+    </div>
+    <div class="col narrow">
+      <ul>
+        <li><b>Con 1.5 pb de latencia, el fold 2 sube 26.6 pp:</b> solo repite el 78 % de sus operaciones, porque la cuenta en el estado cambia las decisiones.</li>
+        <li>Es fragilidad, no ventaja: 1 pb mueve el resultado más que la diferencia entre el agente y no operar.</li>
+        <li>Con +10 pb de slippage desaparece cualquier ganancia bruta.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer"><span>Reporte §8 · <code>sensitivity.csv</code></span><span><span class="who">JME</span> · 10</span></div>
+</section>
+
+<!-- ============================================================ 11 · GC -->
+<section class="slide">
+  <div class="kicker">Pregunta 7 · Ablación por familias</div>
+  <h2>Ninguna familia de mercado aporta fuera de la selección; la cuenta es la que más pesa</h2>
+  <div class="body">
+    <div class="col">
+      <table style="font-size:20px">
+        <tr><th>Se quita</th><th>Δ validación</th><th>Δ prueba</th><th>Empeora en prueba</th><th>Operaciones</th></tr>
+        <tr><td>— (base)</td><td>0</td><td>0</td><td>—</td><td>134</td></tr>
+        <tr><td>Rendimientos</td><td class="neg">−0.19</td><td class="pos">+0.19</td><td>0 de 4</td><td>97</td></tr>
+        <tr><td>Volatilidad</td><td class="neg">−0.27</td><td class="pos">+0.02</td><td>2 de 4</td><td>110</td></tr>
+        <tr><td>Tendencia</td><td class="neg">−0.28</td><td class="pos">+0.20</td><td>1 de 4</td><td>76</td></tr>
+        <tr><td>Volumen</td><td class="neg">−0.15</td><td class="pos">+0.15</td><td>1 de 4</td><td>86</td></tr>
+        <tr><td>Calendario</td><td class="neg">−0.31</td><td class="pos">+0.14</td><td>1 de 4</td><td>141</td></tr>
+        <tr><td>Creencia</td><td class="neg">−0.17</td><td class="pos">+0.11</td><td>0 de 4</td><td>82</td></tr>
+        <tr class="hl"><td>Cuenta</td><td class="neg">−0.35</td><td class="neg">−0.10</td><td>2 de 4</td><td>177</td></tr>
+      </table>
+      <p class="sub" style="margin-top:8px">Crecimiento log, mediana de 3 semillas, media de 4 folds. Negativo = quitarla empeora = la familia aporta.</p>
+    </div>
+    <div class="col narrow">
+      <ul>
+        <li><b>La validación está sesgada:</b> la base es el mejor de 96 candidatos y las variantes no pasaron por esa selección. La prueba es la comparación honesta.</li>
+        <li><b>En prueba,</b> quitar rendimientos o creencia no empeora en ningún fold.</li>
+        <li><b>Sin la cuenta</b> el agente opera más (177 contra 134): la caída del capital lo frena después de perder.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer"><span>Reporte §9 · <code>ablation.csv</code>, notebook 07b</span><span><span class="who">GC</span> · 11</span></div>
+</section>
+
+<!-- ============================================================ 12 · GC -->
+<section class="slide">
+  <div class="kicker">Pregunta 7 · Segundo algoritmo</div>
+  <h2>DQN supera a PPO, pero ninguno le gana a no operar: el límite está en la señal</h2>
+  <div class="body" style="flex-direction:column;gap:22px">
+    <table style="font-size:23px">
+      <tr><th>Algoritmo</th><th>Mediana val.</th><th>Candidatos &gt; 0</th><th>Crec. log prueba</th><th>Sharpe prueba</th><th>Operaciones</th></tr>
+      <tr class="hl"><td>DQN semi-Markov (γ^τ)</td><td>−0.02</td><td>3 de 384</td><td class="neg">−0.17</td><td>−0.83</td><td>95</td></tr>
+      <tr><td>PPO</td><td class="neg">−0.31</td><td>0 de 192</td><td class="neg">−0.49</td><td>−2.13</td><td>251</td></tr>
+    </table>
+    <div style="display:flex;gap:30px">
+      <div class="col"><ul>
+        <li><b>Misma búsqueda y mismo criterio:</b> rejilla de 8 (tasa × γ × entropía), 3 semillas, puntos de control cada 50k.</li>
+        <li><b>PPO opera más del doble</b> y paga más costos.</li>
+      </ul></div>
+      <div class="col"><ul>
+        <li><b>Aproximación declarada:</b> el GAE de PPO descuenta por decisión, no con γ^τ. Una espera de 1 h pesa igual que una operación de 24 h.</li>
+        <li>Con dos algoritmos y 7 variantes del estado, ninguno supera a no operar en promedio de los 4 folds.</li>
+      </ul></div>
+    </div>
+  </div>
+  <div class="footer"><span>Reporte §9 · <code>algorithm_comparison.csv</code>, <code>validation_results_ppo.csv</code> (media de 4 folds)</span><span><span class="who">GC</span> · 12</span></div>
+</section>
+
+<!-- ============================================================ 13 · JME -->
+<section class="slide">
+  <div class="kicker">§3.10 · Fallas de producción</div>
+  <h2>No hay ventaja que llevar a producción</h2>
+  <div class="body">
+    <div class="col">
+      <ul>
+        <li><b>El simulador regala ejecución:</b> llenado instantáneo a la apertura, sin spread, impacto ni préstamo de los cortos (≈ −0.9 y −1.8 pp en los folds 2 y 3 con 5 % anual, ilustrativo). Cobrar el spread, el impacto o el préstamo solo puede empeorar el resultado.</li>
+        <li><b>Capacidad:</b> 50 fondos con 10 millones cada uno serían 8–11 veces el volumen de una hora típica (46 a 65 millones de USDT), con un impacto del orden de 1.3–1.6 % por lado.</li>
+        <li><b>¿Quién está del otro lado?</b> Creadores de mercado y operadores informados, justo después de los choques en los que entra el agente.</li>
+      </ul>
+    </div>
+    <div class="col narrow" style="justify-content:center">
+      <div class="stat" style="flex:0"><div class="big" style="color:var(--accent)">−4.9 pp</div><div class="label">con solo +5 pb por lado; su ventaja neta ya es negativa, así que no hay nada que repartir entre 50 fondos</div></div>
+    </div>
+  </div>
+  <div class="footer"><span>Reporte §10 y §11 · <code>sensitivity.csv</code></span><span><span class="who">JME</span> · 13</span></div>
+</section>
+
+<!-- ============================================================ CIERRE -->
+<section class="slide cover">
+  <div class="kicker">Conclusión</div>
+  <h1 style="font-size:44px">¿Ventaja o artefacto? Una señal bruta pequeña e inestable, más chica que el costo de operarla</h1>
+  <ul style="color:#e3e6ea;max-width:1080px">
+    <li style="font-size:22px"><b style="color:#fff">No hay ventaja:</b> el agente pierde contra no operar en los 4 folds (−15.2 % ± 9.5 %); en los folds 2–4 gana en bruto y los costos se lo llevan.</li>
+    <li style="font-size:22px"><b style="color:#fff">El resultado es frágil:</b> 1.5 pb de latencia cambian el 22 % de las operaciones del fold 2, y una semilla distinta cambia la prueba tanto como quitar una familia.</li>
+    <li style="font-size:22px"><b style="color:#fff">El límite es la señal, no el algoritmo:</b> el estado predice el tamaño del movimiento y no la dirección; PPO y la ablación no lo cambian.</li>
+    <li style="font-size:22px"><b style="color:#fff">Lo que sí se sostiene es el proceso:</b> prueba tocada una vez, 117 pruebas automatizadas (la contabilidad, contra cálculos a mano) y un clon limpio que reproduce los mismos artefactos.</li>
+  </ul>
+  <p style="margin-top:26px;font-size:26px;color:#fff;font-weight:700">Gracias. ¿Preguntas?</p>
+</section>
+
+<div class="nav-hint screen-only">← → o espacio: cambiar · F: pantalla completa · <span id="num"></span></div>
+<script>
+// Modo presentación en el navegador (no afecta al PDF): una diapositiva a la vez, escalada a la ventana.
+(function () {
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const gif = document.getElementById('simulacion');
+  const gifSrc = gif.getAttribute('src');
+  let current = 0;
+
+  function fit() {
+    const scale = Math.min(window.innerWidth / 1280, window.innerHeight / 720);
+    document.documentElement.style.setProperty('--fit', scale);  // solo lo usa el CSS de pantalla
+  }
+  // Reinicia la animación pidiendo el GIF con otra URL; si la carga falla, reintenta una vez.
+  let retried = false;
+  gif.addEventListener('error', () => { if (!retried) { retried = true; gif.src = gifSrc + '?r=' + Date.now(); } });
+  gif.addEventListener('load', () => { retried = false; });
+  function restartGif() {
+    if (!gif.complete) return;  // todavía cargando: ya empieza desde el primer cuadro
+    gif.src = gifSrc + '?t=' + Date.now();
+  }
+  function show(i) {
+    current = Math.max(0, Math.min(slides.length - 1, i));
+    slides.forEach((s, k) => s.classList.toggle('active', k === current));
+    if (slides[current].contains(gif)) restartGif();
+    document.getElementById('num').textContent = `${current + 1} / ${slides.length}`;
+    history.replaceState(null, '', '#' + (current + 1));
+  }
+
+  document.addEventListener('keydown', e => {
+    if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); show(current + 1); }
+    else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); show(current - 1); }
+    else if (e.key === 'Home') show(0);
+    else if (e.key === 'End') show(slides.length - 1);
+    else if (e.key === 'f' || e.key === 'F') {
+      if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen();
+    }
+  });
+  gif.addEventListener('click', restartGif);
+  window.addEventListener('resize', fit);
+  window.addEventListener('hashchange', () => {
+    const i = (parseInt(location.hash.slice(1), 10) || 1) - 1;
+    if (i !== current) show(i);
+  });
+  fit();
+  show((parseInt(location.hash.slice(1), 10) || 1) - 1);
+})();
+</script>
+
+</body>
+</html>

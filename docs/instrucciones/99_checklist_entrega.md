@@ -12,12 +12,20 @@ REPETIR hasta que todo esté en [x]:
 
 ## A. Estructura y reproducibilidad (10)
 
+**Estado (2026-11-28, JME):** primera vuelta del loop hecha un día antes, desde un clon limpio de `main` en `7ddbfec`
+con un entorno nuevo de Python 3.12 en una Mac M2 de 8 núcleos (7 procesos). Instalación sin errores; `pytest`: 117
+pruebas en verde en 58 s; `python main.py`: 155 min sin errores (69 de DQN). `git status` en el clon solo marca
+`run_metadata.json` (versión de parche de Python, procesos y minutos) y la columna `minutes` de los
+`validation_results_*.csv`; el resto de los artefactos (CSV, JSON, figuras, PDF de la EDA y GIF) sale idéntico al
+versionado. Falta repetir el loop el domingo con todo fusionado (walkthrough, presentación y post-mortem).
+
+
 - [ ] Repo público `Lab04_MyST_Equipo6` (se clona sin credenciales); profesor y Gonzalo como colaboradores.
 - [ ] Estructura obligatoria de §2.2: `README.md`, `requirements.txt`, `.gitignore`, `main.py`, `code/{data,env,reward,train,evaluate,plots}.py`, `artifacts/`, `tests/`, `docs/{reporte,walkthrough,presentacion}.pdf`.
-- [ ] `python main.py` corre sin errores desde un clon limpio y produce todos los artefactos (−10 si no); tiempo anotado en el README.
-- [ ] `requirements.txt` con versiones fijadas (SB3, Gymnasium y torch incluidos) e instalación en un entorno nuevo de Python 3.12.
-- [ ] Versiones de SB3, Gymnasium y torch en `artifacts/run_metadata.json`.
-- [ ] Semilla fijada y documentada (`SEED = 42`, README).
+- [x] `python main.py` corre sin errores desde un clon limpio y produce todos los artefactos (−10 si no); tiempo anotado en el README.
+- [x] `requirements.txt` con versiones fijadas (SB3, Gymnasium y torch incluidos) e instalación en un entorno nuevo de Python 3.12.
+- [x] Versiones de SB3, Gymnasium y torch en `artifacts/run_metadata.json`.
+- [x] Semilla fijada y documentada (`SEED = 42`, README).
 - [ ] README: integrantes, nivel de alcance, instalación, comando exacto de reproducción, uso de IA.
 - [ ] Ambos integrantes con commits propios y balanceados; historial descriptivo (`git shortlog -sn --no-merges`).
 
@@ -42,7 +50,7 @@ REPETIR hasta que todo esté en [x]:
 ## D. Código, pruebas y documentación (10)
 
 - [ ] Código modular, funciones de responsabilidad única, nombres descriptivos, docstrings, sin código muerto ni duplicado.
-- [ ] Las 4 pruebas obligatorias presentes y en verde.
+- [x] Las 4 pruebas obligatorias presentes y en verde.
 - [ ] Uso de IA declarado en el README (ambos integrantes).
 
 ## Exposición (60)

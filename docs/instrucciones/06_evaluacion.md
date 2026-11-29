@@ -35,7 +35,7 @@ REPETIR hasta cumplir el criterio de terminado:
 
 ## Checklist
 
-- [ ] Evaluación en prueba con el modelo elegido en validación, política determinista, **una sola corrida por fold** (se
+- [x] Evaluación en prueba con el modelo elegido en validación, política determinista, **una sola corrida por fold** (se
       registra en `run_metadata.json`).
 - [x] `trade_log_fold_{k}.csv`: entrada y salida (marca de tiempo y precio), razón de salida (horizonte, stop,
       take-profit o cierre), tamaño, P&L bruto, costos, P&L neto, duración y estado en la entrada.
@@ -47,10 +47,10 @@ REPETIR hasta cumplir el criterio de terminado:
       retorno total, retorno anualizado, volatilidad anualizada, Sharpe, Sortino, MDD, Calmar, hit rate, duración
       promedio de las operaciones, rotación y retorno en exceso contra cada benchmark (alfa) → `metrics_summary.csv`.
 - [x] `equity_curves_test_fold_{k}.png`: estrategia contra ambos benchmarks.
-- [ ] **§3.9.1:** las 3 operaciones con mayor pérdida de prueba (todos los folds): entrada, salida, razón, variables de
+- [x] **§3.9.1:** las 3 operaciones con mayor pérdida de prueba (todos los folds): entrada, salida, razón, variables de
       estado en la entrada y la interpretación (qué cambiaría en estado, recompensa o gestión de riesgo).
-- [ ] **§3.9.2:** periodo del mayor drawdown en prueba: gráfica de acciones y precio, y explicación.
-- [ ] **§3.9.3:** correlación entre rendimientos del agente y de BTC en prueba; si es alta, discutir si el agente es un
+- [x] **§3.9.2:** periodo del mayor drawdown en prueba: gráfica de acciones y precio, y explicación.
+- [x] **§3.9.3:** correlación entre rendimientos del agente y de BTC en prueba; si es alta, discutir si el agente es un
       largo apalancado o filtrado.
 - [x] **Simulación visual** (petición del profesor en clase, 2026-11-23; dueño **GC**, revisor JME): animación del agente
       operando un tramo de prueba, como el pingüino de FrozenLake de clase: precio barra por barra, decisión del agente,
@@ -58,14 +58,15 @@ REPETIR hasta cumplir el criterio de terminado:
       capital acumulado contra BTC buy-and-hold → `artifacts/agent_simulation.gif` (`code/plots.py`, con
       `matplotlib.animation` y Pillow). Lee solo la bitácora y la curva de capital; el tramo se elige con un criterio
       fijo (p. ej. el periodo del mayor drawdown de §3.9.2 o las 2 semanas con más operaciones). Se usa en la presentación.
-- [ ] **Preguntas 4 y 5:** variación entre folds y qué explica el fold más débil; si supera a ambos benchmarks después de
+- [x] **Preguntas 4 y 5:** variación entre folds y qué explica el fold más débil; si supera a ambos benchmarks después de
       costos y, si no, qué mide entonces el resultado.
 
-**Estado (2026-11-25, JME):** maquinaria completa en la rama `feat/jme-evaluacion` (sale de `feat/jme-entorno` + `feat/gc-eda`):
-`run_policy`, benchmarks, métricas, agregados, alfa, bitácora con estado, curvas, ventana del mayor drawdown y
-correlación, todo probado (`test_metrics.py`, `test_accounting.py`). Falta lo que depende del agente de la parte 05:
-la corrida única en prueba con el modelo elegido, §3.9 con cifras reales, las preguntas 4–5 y la simulación visual (GC).
-Para conectarlo: `run_training_stage` devuelve `{fold: obs -> acción}` y `main` se lo pasa a `run_evaluation_stage`.
+**Estado (2026-11-28, JME): terminada.** El agente elegido en validación (`run_metadata.json`, `chosen`) se evalúa una
+vez por fold en `run_evaluation_stage` (PR #5 y #7). §3.9 está en `trade_analysis.json`, `max_drawdown_fold_{k}.png` y
+el reporte §7: las 3 peores son stops después de choques extremos (5-ago-2024, 7-mar-2025, 14-mar-2023), el mayor
+drawdown es el fold 2 (5-mar a 16-oct de 2024, −37.6 % horario) y la correlación con BTC va de −0.49 a +0.23. Las
+preguntas 4 y 5 están en el reporte §6: el agente pierde en los 4 folds y no supera a ningún benchmark después de
+costos; en los folds 2–4 gana en bruto y pierde por costos. La simulación visual (GC) entró con el PR #10.
 
 ## Criterio de terminado
 
