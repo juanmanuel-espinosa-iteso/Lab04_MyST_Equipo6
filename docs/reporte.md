@@ -444,10 +444,15 @@ Ambos análisis se **reportan**: no se usan para reelegir el modelo que fue a pr
 
 **Ablación por familias.** Se reentrena la configuración elegida de cada fold (sus pasos y sus 3 semillas) quitando una
 familia de la observación a la vez; la variante *cuenta* pone en 0 sus 3 variables. Las barreras del gestor siguen
-usando σ̂, así que solo cambia lo que ve la red. La variante sin quitar nada reproduce exactamente el modelo elegido (el
-pipeline lo verifica), así que la diferencia se debe solo a la familia. Cada cifra es la mediana entre semillas y Δ es
-la diferencia contra la base (negativo = quitarla empeora = la familia aporta); media de los 4 folds
-(`artifacts/ablation.csv`):
+usando σ̂, así que solo cambia lo que ve la red. La variante sin quitar nada reproduce exactamente las 3 semillas de la
+configuración elegida (el pipeline lo verifica), así que la diferencia se debe solo a la familia. Cada cifra es la
+mediana entre las 3 semillas, columna por columna, y Δ es la diferencia contra la base (negativo = quitarla empeora = la
+familia aporta); media de los 4 folds (`artifacts/ablation.csv`).
+
+Por eso la fila base (−0.30 de crecimiento log y 134 operaciones en prueba) **no es el modelo de la sección 6** (−0.17
+y 95): ese es una sola semilla, la mediana en validación, mientras que aquí se toma la mediana de las 3 semillas en
+prueba. Solo coinciden en el fold 4; en el fold 1, la semilla que fue a prueba crece −0.15 con 33 operaciones, y la
+mediana de las tres es −0.33 con 190.
 
 | Se quita | Δ validación | Δ prueba | Folds donde empeora en prueba | Operaciones en prueba |
 |---|---|---|---|---|
