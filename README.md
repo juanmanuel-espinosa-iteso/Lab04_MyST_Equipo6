@@ -61,7 +61,14 @@ pytest
   de GC; borradores de sus secciones del reporte, del walkthrough y de la gestión del proyecto. Las decisiones de
   diseño (convención de tiempo, épocas semi-Markov, barreras, escenarios de sensibilidad) se discutieron y fijaron
   antes de programar, y quedaron en `docs/decisiones.md`.
-- **GC:**
+- **GC:** Claude Code (Anthropic) como asistente de programación, revisión y redacción en sus partes (02, 04, 05 y 07
+  ablación, PPO y simulación visual): implementación del EDA en `code/evaluate.py` y `code/plots.py`, de
+  `code/reward.py` y de `code/train.py` (buffer semi-Markov, búsqueda en paralelo, selección, reuso con firma,
+  ablación y PPO), de sus etapas en `main.py` y de sus pruebas (`test_eda.py`, `test_reward.py`, `test_train.py`);
+  notebooks 02, 04, 05 y 07b; revisión de los PR de JME (#1, #2, #5, #8 y #12); borradores de sus secciones del
+  reporte, del walkthrough y del post-mortem. Las decisiones de diseño (estado con 22 features, contribución terminal,
+  pasos como hiperparámetro, semilla mediana) se discutieron antes de implementarlas y quedaron, con su evidencia, en
+  `docs/decisiones.md`; el criterio de selección (A) se fijó antes de ver los resultados de la búsqueda.
 - **Cómo se verificó:** cada fórmula de contabilidad y métricas tiene una prueba contra un cálculo a mano
   (`tests/test_reference_trade.py`, `test_accounting.py`, `test_metrics.py`); la causalidad se prueba recalculando
   con datos truncados; cada cifra del reporte se comparó contra los CSV de `artifacts/` antes de publicarla; cada PR
