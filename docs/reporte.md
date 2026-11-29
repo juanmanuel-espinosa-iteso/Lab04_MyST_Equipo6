@@ -418,7 +418,7 @@ decisión y mismo lado).
 | Latencia de 2 s (+1.35 a +1.56 pb por lado) | −0.9 / **+26.6** / +0.7 / −0.5 pp | +6.5 ± 13.4 pp | +0.27 | 78–100 % |
 | +5 pb por lado | −2.8 / −5.5 / −9.6 / −1.7 pp | −4.9 ± 3.5 pp | −0.33 | 75–100 % |
 | +10 pb por lado | −5.5 / −19.4 / −18.2 / −3.4 pp | −11.6 ± 8.3 pp | −0.81 | 70–100 % |
-| +25 pb por lado | −16.7 / −41.0 / −39.2 / −8.4 pp | −26.3 ± 16.3 pp | −2.10 | 52–100 % |
+| +25 pb por lado | −16.7 / −41.0 / −39.2 / −8.3 pp | −26.3 ± 16.3 pp | −2.10 | 52–100 % |
 
 **Pregunta 6.**
 
@@ -504,7 +504,7 @@ de |apertura/cierre previo| ≈ 0), así que el precio supuesto es el de la deci
 de mercado que se ejecuta **cuando el precio se mueve rápido**, que es justo cuando el libro está más delgado. Las tres
 peores operaciones son de ese tipo, así que su deslizamiento real sería mayor que el promedio. No hay datos de libro de
 órdenes (y no se permiten datos externos), así que el efecto se mide con una rejilla de costo extra: **+5, +10 y +25 pb
-por lado le quitan 4.9, 11.6 y 26.3 pp de rendimiento anual al agente**, y 15.8, 25.6 y 38.8 pp a siempre largo, que
+por lado le quitan 4.9, 11.6 y 26.3 pp de rendimiento total al agente** (media de los 4 folds), y 15.8, 25.6 y 38.7 pp a siempre largo, que
 rota ≈ 1,000 veces su capital. Tampoco se cobra el préstamo para vender en corto en spot: el agente está en corto el 17 % y
 el 35 % del año en los folds 2 y 3, así que con una tasa ilustrativa de 5 % anual sobre lo prestado serían ≈ 0.9 y
 1.8 pp más.
@@ -530,7 +530,8 @@ o porque saben algo que él no ve. Con esa selección adversa, las salidas en st
 realidad, no mejores.
 
 **Cambio de régimen.** Las pruebas cubren 2023, 2024, 2025 y 2026 hasta abril, con cambios del precio de BTC de
-+155.6 %, +121.3 %, −6.3 % y −10.4 %.
++155.6 %, +121.3 %, −6.3 % y −10.4 % (cambio del precio de inicio a fin, sin costos; en la sección 6, comprar y mantener
+incluye el costo de entrada y salida).
 Los años de prueba fueron **menos volátiles que el entrenamiento**: en todos los folds la volatilidad de prueba queda
 0.35–0.80 desviaciones del train por debajo de su media.
 
@@ -552,10 +553,10 @@ Los años de prueba fueron **menos volátiles que el entrenamiento**: en todos l
 perfecto**: llena a la apertura sin spread ni impacto, sale en el nivel exacto de la barrera, infiere al instante, recibe
 cada barra sin retraso y no paga el préstamo de los cortos. Con los experimentos de la sección 8, esa distancia vale:
 
-| Supuesto relajado | Efecto medio en el rendimiento anual del agente |
+| Supuesto relajado | Efecto medio en el rendimiento total del agente (4 folds) |
 |---|---|
 | Ejecución con 5 / 10 / 25 pb más por lado | −4.9 / −11.6 / −26.3 pp |
-| Latencia de 2 s | −0.5 a −0.9 pp cuando las decisiones no cambian; ±27 pp cuando sí (fold 2) |
+| Latencia de 2 s | −0.9 a +0.7 pp en los folds 1, 3 y 4, donde casi no cambian las decisiones; +26.6 pp en el fold 2, donde sí |
 | Una barra de retraso | −5.7 ± 6.8 pp, con otras decisiones en el 86–94 % de las operaciones |
 | Resolución intrabarra contraria | 0 (ninguna operación ambigua) |
 | Préstamo de los cortos (5 % anual, ilustrativo) | ≈ −0.9 y −1.8 pp en los folds 2 y 3 |
